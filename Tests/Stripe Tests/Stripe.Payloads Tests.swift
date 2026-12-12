@@ -25,7 +25,7 @@ extension Stripe.API.Test.Unit {
 
     @Test
     func `a session as Stripe sends it is read, with its nulls and the members nobody reads`() throws {
-        let session = try Stripe.Checkout.Session(jsonString: Self.session)
+        let session = try Stripe.Checkout.Session.coder.parse(Self.session)
 
         #expect(session.id == "cs_test_a1")
         #expect(session.url == nil)
@@ -48,7 +48,7 @@ extension Stripe.API.Test.Unit {
                 #""payment_intent":"pi_1""#,
                 with: #""payment_intent":{"id":"pi_1","object":"payment_intent","latest_charge":{"id":"ch_1","object":"charge","refunded":true,"disputed":false,"amount":605000}}"#
             )
-        let session = try Stripe.Checkout.Session(jsonString: bare)
+        let session = try Stripe.Checkout.Session.coder.parse(bare)
 
         #expect(session.metadata == nil)
         #expect(session.paymentIntent?.object?.latestCharge?.object == .init(id: "ch_1", refunded: true, disputed: false))
@@ -80,15 +80,15 @@ extension Stripe.API.Test.Unit {
             """
         let alone = #"{"id":"in_3","amount_paid":100,"currency":"usd","parent":null,"subscription":null,"subscription_details":null}"#
 
-        let first = try Stripe.Invoice(jsonString: basil)
+        let first = try Stripe.Invoice.coder.parse(basil)
         #expect(first.parent?.subscriptionDetails?.subscription?.id == "sub_1")
         #expect(first.parent?.subscriptionDetails?.metadata == ["sale": "a"])
         #expect(first.totalExcludingTax == 500_000)
-        let second = try Stripe.Invoice(jsonString: acacia)
+        let second = try Stripe.Invoice.coder.parse(acacia)
         #expect(second.subscription?.id == "sub_2")
         #expect(second.subscriptionDetails?.metadata == nil)
         #expect(second.totalExcludingTax == nil)
-        #expect(try Stripe.Invoice(jsonString: alone).parent == nil)
+        #expect(try Stripe.Invoice.coder.parse(alone).parent == nil)
     }
 
     @Test
@@ -98,23 +98,23 @@ extension Stripe.API.Test.Unit {
             "disputed":false},"created":1800000002,"currency":"eur","metadata":{},"payment_intent":"pi_1","reason":null,"status":"succeeded"},\
             {"id":"re_2","object":"refund","charge":"ch_2","payment_intent":null,"status":null}],"has_more":false,"url":"/v1/refunds"}
             """
-        let list = try Stripe.List<Stripe.Refund>(jsonString: refunds)
+        let list = try Stripe.List<Stripe.Refund>.coder.parse(refunds)
         #expect(list.data.map(\.status) == [.succeeded, nil])
         #expect(list.data.first?.charge?.object?.refunded == true)
         #expect(list.data.last?.charge?.id == "ch_2")
 
         let disputes =
             #"{"object":"list","data":[{"id":"dp_1","object":"dispute","amount":605000,"charge":"ch_1","payment_intent":"pi_1","status":"needs_response"}],"has_more":true,"url":"/v1/disputes"}"#
-        #expect(try Stripe.List<Stripe.Dispute>(jsonString: disputes).data.first?.paymentIntent?.id == "pi_1")
+        #expect(try Stripe.List<Stripe.Dispute>.coder.parse(disputes).data.first?.paymentIntent?.id == "pi_1")
 
         let subscription = #"{"id":"sub_1","object":"subscription","cancel_at":null,"customer":"cus_1","metadata":{"sale":"a"},"status":"canceled"}"#
-        #expect(try Stripe.Subscription(jsonString: subscription).metadata == ["sale": "a"])
+        #expect(try Stripe.Subscription.coder.parse(subscription).metadata == ["sale": "a"])
 
         let portal = """
             {"id":"bps_1","object":"billing_portal.session","configuration":"bpc_1","created":1800000003,"customer":"cus_1","flow":null,\
             "livemode":false,"locale":null,"on_behalf_of":null,"return_url":"https://example.com/account","url":"https://billing.stripe.com/p/session/test_1"}
             """
-        #expect(try Stripe.Billing.Portal.Session(jsonString: portal).url.value == "https://billing.stripe.com/p/session/test_1")
+        #expect(try Stripe.Billing.Portal.Session.coder.parse(portal).url.value == "https://billing.stripe.com/p/session/test_1")
     }
 
     static let subscription = """
@@ -156,14 +156,14 @@ extension Stripe.API.Test.Unit {
 
     @Test
     func `a subscription as Stripe sends it is read, with its status and its customer`() throws {
-        let subscription = try Stripe.Subscription(jsonString: Self.subscription)
+        let subscription = try Stripe.Subscription.coder.parse(Self.subscription)
 
         #expect(subscription.id == "sub_1Pgc6rB7WZ01zgkWNy0Cn5nw")
         #expect(subscription.status == .active)
         #expect(subscription.customer?.id == "cus_QXg1o8vcGmoR32")
         #expect(subscription.metadata == [:])
         #expect(Stripe.Subscription.Status(rawValue: "past_due") == .overdue)
-        #expect(try Stripe.Subscription(jsonString: #"{"id":"sub_1","customer":null,"metadata":null}"#) == .init(id: "sub_1"))
+        #expect(try Stripe.Subscription.coder.parse(#"{"id":"sub_1","customer":null,"metadata":null}"#) == .init(id: "sub_1"))
     }
 
     @Test
@@ -172,7 +172,7 @@ extension Stripe.API.Test.Unit {
             {"object":"billing.meter_event","created":1704824589,"event_name":"ai_search_api","identifier":"identifier_123","livemode":true,\
             "payload":{"value":"25","stripe_customer_id":"cus_NciAYcXfLnqBoz"},"timestamp":1680210639}
             """
-        let event = try Stripe.Billing.Meter.Event(jsonString: body)
+        let event = try Stripe.Billing.Meter.Event.coder.parse(body)
 
         #expect(event.id == "identifier_123")
         #expect(event.name == "ai_search_api")

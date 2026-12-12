@@ -24,8 +24,9 @@ extension Stripe {
 extension Stripe.Event {
     public var kind: Kind? { Kind(rawValue: type) }
 
-    public func object<Object: JSON.Serializable>(_ type: Object.Type = Object.self) throws(JSON.Error) -> Object {
-        try Object.deserialize(data.object.json)
+    public func object<Object: JSON.Coded>(_ type: Object.Type = Object.self) throws(JSON.Error) -> Object {
+        let bytes = JSON.Encode.encode(data.object.json.value).map { Byte($0) }
+        return try Object.coder.parse(bytes.span)
     }
 }
 

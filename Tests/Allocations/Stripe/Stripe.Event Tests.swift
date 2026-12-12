@@ -18,7 +18,7 @@
 
         @Test
         func `Stripe.Event.object(_:) reads the object as a charge`() {
-            // CEILING: json's JSON.Coded.deserialize(_:) writes the value back to text and copies it to bytes before it parses the charge.
+            // CEILING: Stripe.Event.object(_:) writes the value back to text and copies it to bytes before the charge's coder parses it.
             Self.record("Stripe.Event.object(_:)", expected: 4) {
                 do throws(JSON.Error) { Benchmark.consume(try Self.chargeEvent?.object(Stripe.Charge.self)) } catch {}
             }

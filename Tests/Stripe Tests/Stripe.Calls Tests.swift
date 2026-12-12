@@ -179,8 +179,8 @@ extension Stripe.API.Test.Unit {
             #"{"id":"cs_test_1","created":1,"livemode":false,"mode":"payment","payment_status":"paid","payment_link":"plink_1","payment_intent":"pi_1","customer":"cus_1","subscription":"sub_1","amount_total":1500,"currency":"eur","total_details":{"amount_tax":260},"customer_details":{"email":"a@example.com","name":"A"},"custom_fields":[{"key":"company","text":{"value":"A BV"}}]}"#
         let expanded =
             #"{"id":"cs_test_1","created":1,"livemode":false,"mode":"payment","payment_status":"no_payment_required","payment_intent":{"id":"pi_1","latest_charge":{"id":"ch_1","refunded":true,"disputed":false}}}"#
-        let first = try Stripe.Checkout.Session(jsonString: plain)
-        let second = try Stripe.Checkout.Session(jsonString: expanded)
+        let first = try Stripe.Checkout.Session.coder.parse(plain)
+        let second = try Stripe.Checkout.Session.coder.parse(expanded)
 
         #expect(first.paymentStatus == .paid)
         #expect(first.paymentLink?.id == "plink_1")
@@ -194,7 +194,9 @@ extension Stripe.API.Test.Unit {
         #expect(first.customFields == [.init(key: "company", text: .init(value: "A BV"))])
         #expect(second.paymentStatus == .waived)
         #expect(second.paymentIntent?.object?.latestCharge?.object == Stripe.Charge(id: "ch_1", refunded: true, disputed: false))
-        #expect(try Stripe.Checkout.Session(json: second.json) == second)
+        var bytes: [UInt8] = []
+        try Stripe.Checkout.Session.coder.serialize(second, into: &bytes)
+        #expect(try Stripe.Checkout.Session.coder.parse(String(decoding: bytes, as: UTF8.self)) == second)
     }
 
     @Test
