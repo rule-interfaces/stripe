@@ -29,7 +29,7 @@ let package = Package(
             traits: [.trait(name: "Interface", condition: .when(traits: ["HTTPClient"]))]
         ),
         .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["IETF_RFC_3986", "ISO_4217", "Macros"]),
-        .package(url: "https://github.com/rule-codes/form", branch: "main", traits: ["ISO_4217", "IETF_RFC_3986"]),
+        .package(url: "https://github.com/rule-codes/form", branch: "main", traits: ["Macros", "ISO_4217", "IETF_RFC_3986"]),
         .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Macros", "Syntax"]),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-2104", branch: "main"),
