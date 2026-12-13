@@ -21,7 +21,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
-        .package(url: "https://github.com/rule-codes/operation", branch: "main"),
+        .package(url: "https://github.com/rule-codes/operation", branch: "main", traits: [.defaults, "Walk"]),
         .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Interface", "Form", "JSON"]),
         .package(
             url: "https://github.com/rule-codes/http-client",
