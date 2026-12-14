@@ -4,7 +4,8 @@ extension Stripe.API {
     public static func holding(
         _ sessions: [Stripe.Checkout.Session],
         refunds: [Stripe.Refund] = [],
-        disputes: [Stripe.Dispute] = []
+        disputes: [Stripe.Dispute] = [],
+        accounts: [Stripe.Account] = []
     ) -> Self {
         Self(
             checkout: Stripe.Checkout.API(sessions: .holding(sessions)),
@@ -13,7 +14,8 @@ extension Stripe.API {
                 meter: Stripe.Billing.Meter.API(events: .holding())
             ),
             refunds: .holding(refunds),
-            disputes: .holding(disputes)
+            disputes: .holding(disputes),
+            connect: .holding(accounts)
         )
     }
 

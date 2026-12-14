@@ -10,6 +10,7 @@ extension Stripe {
             var billing: Stripe.Billing.API { get }
             var refunds: Stripe.Refunds { get }
             var disputes: Stripe.Disputes { get }
+            var connect: Stripe.Connect.API { get }
         }
     }
 }
