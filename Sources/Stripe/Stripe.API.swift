@@ -8,6 +8,7 @@ extension Stripe {
         public protocol Interface {
             var checkout: Stripe.Checkout.API { get }
             var billing: Stripe.Billing.API { get }
+            var subscriptions: Stripe.Subscriptions { get }
             var refunds: Stripe.Refunds { get }
             var disputes: Stripe.Disputes { get }
             var connect: Stripe.Connect.API { get }

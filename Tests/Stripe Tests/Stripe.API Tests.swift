@@ -73,7 +73,8 @@ extension Stripe.API.Test.Unit {
         #expect(
             tools.map(\.definition.name) == [
                 "checkout_sessions_update", "checkout_sessions_create", "checkout_sessions_retrieve", "checkout_sessions_list",
-                "billing_portal_sessions_create", "billing_meter_events_create", "refunds_list", "disputes_list",
+                "billing_portal_sessions_create", "billing_meter_events_create", "subscriptions_retrieve",
+                "refunds_list", "disputes_list",
                 "connect_accounts_create", "connect_accounts_retrieve", "connect_links_create", "connect_transfers_create",
             ]
         )
@@ -85,9 +86,29 @@ extension Stripe.API.Test.Unit {
 
         #expect(subcommands == ["update", "create", "retrieve", "list"])
     }
+
+    @Test
+    func `a subscription is retrieved by its id`() throws {
+        let call = Stripe.API.Call.subscriptions(.retrieve(id: "sub_1"))
+        let request = try Stripe.API.router.request(for: call)
+
+        #expect(request.target.reference == "/v1/subscriptions/sub_1")
+        #expect(try Stripe.API.Laws.reads(call))
+    }
 }
 
 extension Stripe.API.Test.Integration {
+    @Test
+    func `the served fake answers a subscription by its id and refuses one it does not hold`() async throws {
+        let held = Stripe.Subscription(id: "sub_1", status: .overdue)
+        let stripe = Stripe.API(sending: Stripe.API.served(.holding([], subscriptions: [held])))
+
+        #expect(try await stripe.subscriptions.retrieve(id: "sub_1") == held)
+        await #expect(throws: Stripe.Failure.refused(.missing("sub_9", kind: "subscription"), .notFound)) {
+            try await stripe.subscriptions.retrieve(id: "sub_9")
+        }
+    }
+
     @Test
     func `the root built over the served fake answers each call as the implementation does`() async throws {
         let stripe = Stripe.API(sending: Stripe.API.served(.holding([.invented(1), .invented(2)])))
