@@ -14,3 +14,9 @@ extension Stripe.Subscription {
 }
 
 extension Stripe.Subscription.Status: JSON.Coded {}
+
+extension Stripe.Subscription.Status {
+    public var isActive: Bool {
+        self == .active || self == .trialing
+    }
+}
