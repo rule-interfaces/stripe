@@ -10,6 +10,6 @@ extension Stripe.Accounts.Create: HTTP.Operation {
         .post
         "v1/accounts"
         HTTP.Body.form(Stripe.Account.Create.self)
-        HTTP.Header.Field<Stripe.Idempotency.Key>.Optional(Stripe.Idempotency.Key.field)
+        HTTP.Header.Field<HTTP.Router.Request, Stripe.Idempotency.Key>.Optional(Stripe.Idempotency.Key.field)
     }
 }

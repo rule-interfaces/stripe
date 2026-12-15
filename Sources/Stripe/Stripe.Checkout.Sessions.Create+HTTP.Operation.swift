@@ -10,6 +10,6 @@ extension Stripe.Checkout.Sessions.Create: HTTP.Operation {
         .post
         "v1/checkout/sessions"
         HTTP.Body.form(Stripe.Checkout.Session.Create.self)
-        HTTP.Header.Field<Stripe.Idempotency.Key>.Optional(Stripe.Idempotency.Key.field)
+        HTTP.Header.Field<HTTP.Router.Request, Stripe.Idempotency.Key>.Optional(Stripe.Idempotency.Key.field)
     }
 }

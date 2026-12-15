@@ -9,6 +9,6 @@ extension Stripe.Webhook.Deliver: HTTP.Acknowledged {
         .post
         HTTP.Segment("webhook")
         HTTP.Content<HTTP.Router.Request, Swift.String.Coder>(Swift.String.Coder())
-        HTTP.Header.Field<Stripe.Webhook.Signature>(Stripe.Webhook.Signature.field)
+        HTTP.Header.Field<HTTP.Router.Request, Stripe.Webhook.Signature>(Stripe.Webhook.Signature.field)
     }
 }

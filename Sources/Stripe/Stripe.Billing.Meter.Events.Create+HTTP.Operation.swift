@@ -10,6 +10,6 @@ extension Stripe.Billing.Meter.Events.Create: HTTP.Operation {
         .post
         "v1/billing/meter_events"
         HTTP.Body.form(Stripe.Billing.Meter.Event.Create.self)
-        HTTP.Header.Field<Stripe.Idempotency.Key>.Optional(Stripe.Idempotency.Key.field)
+        HTTP.Header.Field<HTTP.Router.Request, Stripe.Idempotency.Key>.Optional(Stripe.Idempotency.Key.field)
     }
 }

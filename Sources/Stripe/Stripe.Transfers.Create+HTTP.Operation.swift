@@ -10,6 +10,6 @@ extension Stripe.Transfers.Create: HTTP.Operation {
         .post
         "v1/transfers"
         HTTP.Body.form(Stripe.Transfer.Create.self)
-        HTTP.Header.Field<Stripe.Idempotency.Key>.Optional(Stripe.Idempotency.Key.field)
+        HTTP.Header.Field<HTTP.Router.Request, Stripe.Idempotency.Key>.Optional(Stripe.Idempotency.Key.field)
     }
 }
