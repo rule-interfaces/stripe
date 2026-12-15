@@ -15,9 +15,15 @@ let package = Package(
         .library(name: "Stripe", targets: ["Stripe"]),
         .library(name: "Stripe HTTP Client", targets: ["Stripe HTTP Client"]),
         .library(name: "Stripe Test Support", targets: ["Stripe Test Support"]),
+        .library(name: "Stripe Licensing", targets: ["Stripe Licensing"]),
     ],
     traits: [
-        .trait(name: "HTTPClient", description: "Stripe HTTP Client: the origin, the bearer key and the version header over http-client")
+        .trait(name: "HTTPClient", description: "Stripe HTTP Client: the origin, the bearer key and the version header over http-client"),
+        .trait(
+            name: "Licensing",
+            description: "Stripe Licensing: the Checkout, Meter and Payouts of licensing over Stripe Checkout, Billing and Connect",
+            enabledTraits: ["HTTPClient"]
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
@@ -40,6 +46,10 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
         .package(url: "https://github.com/rule-codes/mcp", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/command", branch: "main", traits: ["Interface"]),
+        .package(url: "https://github.com/rule-codes/licensing", branch: "main"),
+        .package(url: "https://github.com/rule-codes/time", branch: "main"),
+        .package(url: "https://github.com/rule-codes/sql", branch: "main"),
+        .package(url: "https://github.com/rule-codes/sqlite", branch: "main"),
     ],
     targets: [
         .target(
@@ -82,6 +92,21 @@ let package = Package(
             ]
         ),
         .target(
+            name: "Stripe Licensing",
+            dependencies: [
+                .target(name: "Stripe"),
+                .target(name: "Stripe HTTP Client"),
+                .product(name: "Licensing", package: "licensing"),
+                .product(name: "HTTP", package: "http"),
+                .product(name: "HTTP Client", package: "http-client"),
+                .product(name: "HTTP Client Interface", package: "http-client"),
+                .product(name: "JSON", package: "json"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "Time", package: "time"),
+            ]
+        ),
+        .target(
             name: "Stripe Test Support",
             dependencies: [
                 .target(name: "Stripe"),
@@ -111,6 +136,28 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+            ]
+        ),
+        .testTarget(
+            name: "Stripe Licensing Tests",
+            dependencies: [
+                .target(name: "Stripe Licensing"),
+                .target(name: "Stripe"),
+                .target(name: "Stripe Test Support"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "HTTP", package: "http"),
+                .product(name: "HTTP Client", package: "http-client"),
+                .product(name: "HTTP Router", package: "http-router"),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "Interface", package: "interface"),
+                .product(name: "Interface Test Support", package: "interface"),
+                .product(name: "Licensing", package: "licensing"),
+                .product(name: "Licensing Sale", package: "licensing"),
+                .product(name: "Licensing Schema", package: "licensing"),
+                .product(name: "Licensing Store", package: "licensing"),
+                .product(name: "SQL Migrations", package: "sql"),
+                .product(name: "SQLite", package: "sqlite"),
+                .product(name: "Time", package: "time"),
             ]
         ),
     ],
