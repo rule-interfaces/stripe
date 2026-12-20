@@ -6,10 +6,17 @@ extension Stripe.API {
         subscriptions: [Stripe.Subscription] = [],
         refunds: [Stripe.Refund] = [],
         disputes: [Stripe.Dispute] = [],
-        accounts: [Stripe.Account] = []
+        accounts: [Stripe.Account] = [],
+        customers: [Stripe.Customer] = [],
+        coupons: [Stripe.Coupon] = [],
+        methods: [Stripe.Payment.Method] = [],
+        intents: [Stripe.Payment.Intent] = []
     ) -> Self {
         Self(
             checkout: Stripe.Checkout.API(sessions: .holding(sessions)),
+            customers: .holding(customers),
+            coupons: .holding(coupons),
+            payment: .holding(methods: methods, intents: intents),
             billing: Stripe.Billing.API(
                 portal: Stripe.Billing.Portal.API(sessions: .holding()),
                 meter: Stripe.Billing.Meter.API(events: .holding())

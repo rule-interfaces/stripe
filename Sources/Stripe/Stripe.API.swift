@@ -7,6 +7,9 @@ extension Stripe {
     @frozen public struct API: API.Interface, Sendable {
         public protocol Interface {
             var checkout: Stripe.Checkout.API { get }
+            var customers: Stripe.Customers { get }
+            var coupons: Stripe.Coupons { get }
+            var payment: Stripe.Payment.API { get }
             var billing: Stripe.Billing.API { get }
             var subscriptions: Stripe.Subscriptions { get }
             var refunds: Stripe.Refunds { get }

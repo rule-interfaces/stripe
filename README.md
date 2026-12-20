@@ -1,32 +1,250 @@
 # stripe
 
-Use this package when a program talks to Stripe's API, or serves Stripe's webhook, and you want each call as one typed value. `Stripe.API` is the root of the interfaces. Its `checkout` is `Stripe.Checkout.API`, whose `sessions` is the contract `Stripe.Checkout.Sessions` with `update`, `create`, `retrieve` and `list`. Its `billing.portal.sessions` has `create`, its `billing.meter.events` has `create`, its `subscriptions` has `retrieve`, and its `refunds` and `disputes` each have `list`. A call anywhere in Stripe is one value, such as `.checkout(.sessions(.retrieve(id: id, expand: [])))`, and `Stripe.API.router` prints it as a request and reads the request back. Build the client with `Stripe.API(over: try Stripe.client(key: key, version: version, over: transport))` from the product `Stripe HTTP Client` with the trait `HTTPClient`, or `Stripe.Checkout.Sessions(over: …)` for one group alone. Values have no `.API` level in their type paths: `Stripe.Checkout.Session`, `Stripe.Refund`, `Stripe.Dispute`, `Stripe.Invoice`, `Stripe.Subscription`, `Stripe.Price`, `Stripe.Billing.Meter.Event`, `Stripe.Page`, `Stripe.List`, `Stripe.Failure`, `Stripe.Event`. `Stripe.Webhook` is the interface a product serves and Stripe calls. The product `Stripe Licensing`, with the trait `Licensing`, answers licensing's `Licensing.Checkout`, `Licensing.Meter` and `Licensing.Payouts` over Stripe with `.stripe(...)`; the seller passes its own tax code, company field, billing address collection and Managed Payments. `Stripe Test Support` holds invented values, an implementation that holds sessions in memory, the served fake and the laws as functions. The package is the reference for a vendor's API: the tests show each thing that follows from the contracts and their routes once.
+Use this package when a program takes payments through Stripe and sends its requests over http-client.
 
-## What is written, and what follows
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
 
-- Per operation, the requirement in the `@Interface` protocol and one typed route, `static var route: HTTP.Route<Input>`, as an extension of the operation's symbol (`Stripe.Checkout.Sessions.Retrieve`): a method, fixed segments, and one part per parameter in the order of the parameters.
-- Per type, its coders by the macros `@Coded` of json and `@Form` of form. An identifier is a `RawRepresentable` string, which gives it both coders.
-- Once for the vendor, `Stripe.Failure` as an `HTTP.Failure`: its refusal reads and writes Stripe's `{"error": {"type", "code", "message", "param"}}` with the status. And `Stripe.client(key:version:over:)`: the origin, the bearer key and the `Stripe-Version` header.
-- Every other thing follows: each operation's reply from its output's JSON coder, the router of every call (`extension Stripe.API: HTTP.Interface {}`), the client from a send function or a transport, `HTTP.answer(request, with: implementation)` for a server or a fake, the walk over `list`, the test doubles of interface, the tools of mcp and the subcommands of command.
+## Install
+
+- `.package(url: "https://github.com/rule-interfaces/stripe", branch: "main")`
+- `.product(name: "Stripe", package: "stripe")`
+- `.product(name: "Stripe HTTP Client", package: "stripe")`
+- `.product(name: "Stripe Test Support", package: "stripe")`
+- `.product(name: "Stripe Licensing", package: "stripe")`
+
+## Products
+
+- `Stripe` (library)
+- `Stripe HTTP Client` (library)
+- `Stripe Test Support` (library)
+- `Stripe Licensing` (library)
+
+## Traits
+
+- `HTTPClient`
+- `Licensing`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Stripe
+
+- `Stripe` (enum)
+- `Stripe.API` (struct)
+- `Stripe.API.Interface` (protocol)
+- `Stripe.Account` (struct)
+- `Stripe.Account.Create` (struct)
+- `Stripe.Account.Create.Capabilities` (struct)
+- `Stripe.Account.Create.Capability` (struct)
+- `Stripe.Account.Kind` (enum)
+- `Stripe.Account.Link` (struct)
+- `Stripe.Account.Link.Create` (struct)
+- `Stripe.Account.Link.Kind` (enum)
+- `Stripe.Account.Links` (struct)
+- `Stripe.Account.Links.Interface` (protocol)
+- `Stripe.Accounts` (struct)
+- `Stripe.Accounts.Interface` (protocol)
+- `Stripe.Billing` (enum)
+- `Stripe.Billing.API` (struct)
+- `Stripe.Billing.API.Interface` (protocol)
+- `Stripe.Billing.Meter` (enum)
+- `Stripe.Billing.Meter.API` (struct)
+- `Stripe.Billing.Meter.API.Interface` (protocol)
+- `Stripe.Billing.Meter.Event` (struct)
+- `Stripe.Billing.Meter.Event.Create` (struct)
+- `Stripe.Billing.Meter.Events` (struct)
+- `Stripe.Billing.Meter.Events.Interface` (protocol)
+- `Stripe.Billing.Portal` (enum)
+- `Stripe.Billing.Portal.API` (struct)
+- `Stripe.Billing.Portal.API.Interface` (protocol)
+- `Stripe.Billing.Portal.Session` (struct)
+- `Stripe.Billing.Portal.Session.Create` (struct)
+- `Stripe.Billing.Portal.Sessions` (struct)
+- `Stripe.Billing.Portal.Sessions.Interface` (protocol)
+- `Stripe.Charge` (struct)
+- `Stripe.Checkout` (enum)
+- `Stripe.Checkout.API` (struct)
+- `Stripe.Checkout.API.Interface` (protocol)
+- `Stripe.Checkout.Session` (struct)
+- `Stripe.Checkout.Session.Create` (struct)
+- `Stripe.Checkout.Session.Create.Collection` (enum)
+- `Stripe.Checkout.Session.Create.Creation` (enum)
+- `Stripe.Checkout.Session.Create.Destination` (struct)
+- `Stripe.Checkout.Session.Create.Field` (struct)
+- `Stripe.Checkout.Session.Create.Field.Kind` (enum)
+- `Stripe.Checkout.Session.Create.Field.Label` (struct)
+- `Stripe.Checkout.Session.Create.Field.Label.Kind` (enum)
+- `Stripe.Checkout.Session.Create.Item` (struct)
+- `Stripe.Checkout.Session.Create.Item.Price` (struct)
+- `Stripe.Checkout.Session.Create.Item.Price.Product` (struct)
+- `Stripe.Checkout.Session.Create.Item.Price.Recurring` (struct)
+- `Stripe.Checkout.Session.Create.Item.Price.Recurring.Interval` (enum)
+- `Stripe.Checkout.Session.Create.Subscription` (struct)
+- `Stripe.Checkout.Session.Create.Toggle` (struct)
+- `Stripe.Checkout.Session.Details` (struct)
+- `Stripe.Checkout.Session.Expansion` (enum)
+- `Stripe.Checkout.Session.Field` (struct)
+- `Stripe.Checkout.Session.Field.Text` (struct)
+- `Stripe.Checkout.Session.ID` (struct)
+- `Stripe.Checkout.Session.Mode` (enum)
+- `Stripe.Checkout.Session.Page` (struct)
+- `Stripe.Checkout.Session.Paid` (enum)
+- `Stripe.Checkout.Session.Status` (enum)
+- `Stripe.Checkout.Session.Totals` (struct)
+- `Stripe.Checkout.Session.Update` (struct)
+- `Stripe.Checkout.Sessions` (struct)
+- `Stripe.Checkout.Sessions.Interface` (protocol)
+- `Stripe.Connect` (enum)
+- `Stripe.Connect.API` (struct)
+- `Stripe.Connect.API.Interface` (protocol)
+- `Stripe.Currency` (struct)
+- `Stripe.Customer` (struct)
+- `Stripe.Dispute` (struct)
+- `Stripe.Dispute.Page` (typealias)
+- `Stripe.Disputes` (struct)
+- `Stripe.Disputes.Interface` (protocol)
+- `Stripe.Each` (struct)
+- `Stripe.Error` (struct)
+- `Stripe.Error.Envelope` (struct)
+- `Stripe.Event` (struct)
+- `Stripe.Event.Data` (struct)
+- `Stripe.Event.Kind` (enum)
+- `Stripe.Event.Object` (struct)
+- `Stripe.Event.Object.Coder` (struct)
+- `Stripe.Event.Object.Coder.Buffer` (typealias)
+- `Stripe.Event.Object.Coder.Failure` (typealias)
+- `Stripe.Event.Object.Coder.Input` (typealias)
+- `Stripe.Event.Object.Coder.Output` (typealias)
+- `Stripe.Expandable` (enum)
+- `Stripe.Expandable.Coder` (struct)
+- `Stripe.Expandable.Coder.Buffer` (typealias)
+- `Stripe.Expandable.Coder.Failure` (typealias)
+- `Stripe.Expandable.Coder.Input` (typealias)
+- `Stripe.Expandable.Coder.Output` (typealias)
+- `Stripe.Failure` (enum)
+- `Stripe.Failure.Refusal` (struct)
+- `Stripe.Failure.Refusal.Body` (typealias)
+- `Stripe.Failure.Refusal.Buffer` (typealias)
+- `Stripe.Failure.Refusal.Failure` (typealias)
+- `Stripe.Failure.Refusal.Input` (typealias)
+- `Stripe.Failure.Refusal.Output` (typealias)
+- `Stripe.Idempotency` (enum)
+- `Stripe.Idempotency.Key` (struct)
+- `Stripe.Identifier` (struct)
+- `Stripe.Invoice` (struct)
+- `Stripe.Invoice.Details` (struct)
+- `Stripe.Invoice.Parent` (struct)
+- `Stripe.List` (struct)
+- `Stripe.Listed` (protocol)
+- `Stripe.Mode` (enum)
+- `Stripe.Page` (struct)
+- `Stripe.Paging` (protocol)
+- `Stripe.Payment` (enum)
+- `Stripe.Payment.Intent` (struct)
+- `Stripe.Payment.Link` (struct)
+- `Stripe.Price` (struct)
+- `Stripe.Refund` (struct)
+- `Stripe.Refund.Expansion` (enum)
+- `Stripe.Refund.Page` (struct)
+- `Stripe.Refund.Status` (enum)
+- `Stripe.Refunds` (struct)
+- `Stripe.Refunds.Interface` (protocol)
+- `Stripe.Subscription` (struct)
+- `Stripe.Subscription.Status` (enum)
+- `Stripe.Subscriptions` (struct)
+- `Stripe.Subscriptions.Interface` (protocol)
+- `Stripe.Tax` (enum)
+- `Stripe.Tax.Code` (struct)
+- `Stripe.Transfer` (struct)
+- `Stripe.Transfer.Create` (struct)
+- `Stripe.Transfers` (struct)
+- `Stripe.Transfers.Interface` (protocol)
+- `Stripe.Version` (struct)
+- `Stripe.Webhook` (struct)
+- `Stripe.Webhook.Failure` (enum)
+- `Stripe.Webhook.Interface` (protocol)
+- `Stripe.Webhook.Signature` (struct)
+
+### Stripe_Test_Support
+
+- `Stripe.API.Laws` (enum)
+
+## Operations
+
+### `Stripe.Account.Links`
+
+- `create(_:)`: `POST /`
+
+### `Stripe.Accounts`
+
+- `create(_:key:)`: `POST /`
+- `retrieve(id:)`: `GET /`
+
+### `Stripe.Billing.Meter.Events`
+
+- `create(_:key:)`: `POST /`
+
+### `Stripe.Billing.Portal.Sessions`
+
+- `create(_:)`: `POST /`
+
+### `Stripe.Checkout.Sessions`
+
+- `update(id:_:)`: `POST /`
+- `create(_:key:)`: `POST /`
+- `retrieve(id:expand:)`: `GET /`
+- `list(_:)`: `GET /`
+
+### `Stripe.Coupons`
+
+- `retrieve(id:)`: `GET /`
+
+### `Stripe.Customers`
+
+- `update(id:_:)`: `POST /`
+- `create(_:key:)`: `POST /`
+- `retrieve(id:)`: `GET /`
+
+### `Stripe.Disputes`
+
+- `list(_:)`: `GET /`
+
+### `Stripe.Payment.Intents`
+
+- `confirm(id:_:)`: `POST /`
+- `create(_:key:)`: `POST /`
+- `retrieve(id:)`: `GET /`
+
+### `Stripe.Payment.Methods`
+
+- `attach(id:_:)`: `POST /`
+- `retrieve(id:)`: `GET /`
+- `list(customer:_:)`: `GET /`
+
+### `Stripe.Refunds`
+
+- `list(_:)`: `GET /`
+
+### `Stripe.Subscriptions`
+
+- `retrieve(id:)`: `GET /`
+
+### `Stripe.Transfers`
+
+- `create(_:key:)`: `POST /`
+
+### `Stripe.Webhook`
+
+- `deliver(_:signature:)`: `POST /webhook`
 
 ## Laws
 
-- `Stripe.API.router` prints `.checkout(.sessions(.retrieve(id: "cs_test_1", expand: [.paymentIntent])))` as `GET /v1/checkout/sessions/cs_test_1?expand[0]=payment_intent`, `create` as `POST /v1/checkout/sessions` with its record as an `application/x-www-form-urlencoded` body with bracket keys (`line_items[0][price_data][currency]`) and the key as an `Idempotency-Key` field when there is one, and `list` as `GET /v1/checkout/sessions` with its page as the query: `limit`, `starting_after`, and the filters `customer_details[email]`, `status` and `payment_intent`. `update` is `POST /v1/checkout/sessions/{id}` with the metadata as a form, and it is declared before `create`, because both are a `POST` under one path and the router tries the longer path first only when it is declared first. `billing.portal.sessions.create` is `POST /v1/billing_portal/sessions`, `billing.meter.events.create` is `POST /v1/billing/meter_events` with its record as a form and the key as an `Idempotency-Key` field when there is one, `refunds.list` is `GET /v1/refunds` and `disputes.list` is `GET /v1/disputes`. A list query escapes every byte of a value that is not unreserved, so an email address with `+` arrives as written. It reads each such request back as the same call. Each route has a test of its printed request, because two parameters of one type in the wrong order compile.
-- A response with a status from 400 to 599 is `Stripe.Failure.refused` with Stripe's error and the status. A refusal whose body is not that error, such as a 503 of a proxy, is `refused` with no error and the status, so the status is never lost. Any other response is the operation's output, read with its JSON coder; one the coder cannot read is `unreadable`. A send that throws is `unreachable`. Only a refusal can be written by an answer.
-- A record of Stripe chooses nothing for its caller: `Stripe.Checkout.Session.Create` takes the billing address collection, the tax ID collection, the custom fields, the subscription data and the customer and invoice creation as values, and writes none that is `nil` or empty. Its `successURL` is a `Destination`: an address, or an address with Stripe's placeholder `{CHECKOUT_SESSION_ID}` as the value of a query parameter, which is not a URI; `Destination(sessionAfter:)` writes the placeholder straight after the address. A line item names a price Stripe holds (`Item(price:)`) or carries its own (`Item(priceData:quantity:)`); the item of a metered price has no quantity, and none is written. A currency is a `Stripe.Currency`: an ISO 4217 code, written in lowercase as Stripe documents it and read in either case.
-- An object that Stripe gives as an id, or as the object itself when the call asks to expand it, is a `Stripe.Expandable`: `id` is there in both cases and `object` only when it was expanded. `expand` on a retrieve names a member (`.charge` is `payment_intent.latest_charge`), and on a list each name is wrapped in `Stripe.Each`, which writes `data.` before it.
-- `Stripe.List` is an `Interface.Page`: after a page with `has_more`, the next page starts after the last item's id with the same limit, filters and expansions. An item states its page type as `Stripe.Listed`. `sessions.walk(Stripe.Checkout.Sessions.List.self, from: page, limit:)` reads the elements of every page in order.
-- `Stripe.client(key:version:over:)` resolves each target against `https://api.stripe.com`, sets `Authorization: Bearer` and the key, and adds `Stripe-Version` with the version. It throws when the key or the version cannot be a field value. No version is chosen for you.
-- `Stripe.Webhook.router` reads `POST /webhook` with the body as text and the `Stripe-Signature` field as a `Stripe.Webhook.Signature`; a product mounts it where Stripe sends. `delivery.event(secret:at:tolerance:)` checks the signature as https://docs.stripe.com/webhooks#verify-manually gives it: the field's `t`, a dot and the body, as HMAC-SHA256 under the endpoint's secret, in lowercase hex, compared with each `v1` without stopping at the first difference. One matching `v1` is enough. Codes that all differ fail with `mismatch`, a delivery signed more than `tolerance` seconds (300 by default) from `at` with `stale`, and only after its code matched, and a body that is not an event with `unreadable`. `signature.verify(_:secret:at:tolerance:)` checks a body without reading it as an event, for a product that tries more than one secret, and `Stripe.Event(_:)` reads the body alone. An event's `kind` names the six types the fleet handles, or is `nil`, and `event.object(Stripe.Invoice.self)` reads `data.object` as the type the caller names. `Stripe.Webhook.Signature(header:)` reads the field's value and throws `missing` when there is none or it is no signature. The `metadata` of a session, a subscription and an invoice's subscription details is `nil` when Stripe sends `null`. `Stripe.Mode` is `live` or `test`, from a `livemode` member or from the prefix of a session id. A field with no `t`, two, a `t` that is not all digits, or no `v1` reads as no signature, so the route does not match.
-- `Stripe.Webhook.Signature(of:stamp:secret:)` makes the signature Stripe would, and its `description` is the field's value.
-- In `Stripe Test Support`, `Stripe.API.served(_:)` is a function from a request to a response that answers with an implementation, `Stripe.API.holding(_:refunds:disputes:)` holds sessions, refunds and disputes in memory and keeps no change, answers a meter event with the event it was given, and `Stripe.API.Laws.reads(_:)` and `Stripe.API.Laws.answers(_:_:at:as:)` call http-router's laws `HTTP.Law.reads` and `HTTP.Law.answers` with Stripe's root.
-
-## Usage: meter events
-
-Stripe has had two ways to report usage for a metered price. This package declares the billing meter event, `POST /v1/billing/meter_events`, and not the usage record of a subscription item, `POST /v1/subscription_items/{id}/usage_records`.
-
-- Stripe's specification has the meter event at both versions the fleet sends: `2024-11-20.acacia` (https://github.com/stripe/openapi at b2893a0) and `2025-03-31.basil` (at 072fe51). It has the usage record only at the first: `2025-03-31.basil` removed it, and refuses a metered price without a meter (https://docs.stripe.com/changelog/basil/2025-03-31/deprecate-legacy-usage-based-billing). So one declaration holds for both versions, and for the versions after them.
-- A meter event names the meter by its `event_name` and carries a `payload` of strings. Which payload key names the customer and which the value is the meter's own setting (`stripe_customer_id` and `value` unless the meter says otherwise), so the record takes the payload as a map and chooses no key.
-- `identifier` makes a repeated event count once, but only for a time: Stripe enforces it "within a rolling period of at least 24 hours" (https://docs.stripe.com/api/billing/meter-event/create). A caller that may repeat a report later than that keeps its own record of what it sent. `Stripe.Billing.Meter.Event` is `Identifiable` by its `identifier`.
-- Stripe takes an event with a `timestamp` from 35 days back to 5 minutes ahead, and reads events after it answered. An event that falls in a period whose invoice is final is counted by the meter and is on no invoice (https://docs.stripe.com/billing/subscriptions/usage-based/recording-usage-api).
-- A Checkout session in the mode `subscription` with a line item `Item(price:)` of a metered price subscribes a customer to it. `Stripe.Subscription` reads `status` and `customer` beside its id and metadata.
+- `Stripe.API.Laws.answers(_:_:at:as:)`
+- `Stripe.API.Laws.reads(_:)`

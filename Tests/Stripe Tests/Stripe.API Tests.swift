@@ -73,6 +73,9 @@ extension Stripe.API.Test.Unit {
         #expect(
             tools.map(\.definition.name) == [
                 "checkout_sessions_update", "checkout_sessions_create", "checkout_sessions_retrieve", "checkout_sessions_list",
+                "customers_update", "customers_create", "customers_retrieve", "coupons_retrieve",
+                "payment_methods_attach", "payment_methods_retrieve", "payment_methods_list",
+                "payment_intents_confirm", "payment_intents_create", "payment_intents_retrieve",
                 "billing_portal_sessions_create", "billing_meter_events_create", "subscriptions_retrieve",
                 "refunds_list", "disputes_list",
                 "connect_accounts_create", "connect_accounts_retrieve", "connect_links_create", "connect_transfers_create",
