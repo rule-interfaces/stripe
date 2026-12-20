@@ -10,7 +10,9 @@ extension Stripe.API {
         customers: [Stripe.Customer] = [],
         coupons: [Stripe.Coupon] = [],
         methods: [Stripe.Payment.Method] = [],
-        intents: [Stripe.Payment.Intent] = []
+        intents: [Stripe.Payment.Intent] = [],
+        prices: [Stripe.Price] = [],
+        invoices: [Stripe.Invoice] = []
     ) -> Self {
         Self(
             checkout: Stripe.Checkout.API(sessions: .holding(sessions)),
@@ -21,7 +23,9 @@ extension Stripe.API {
                 portal: Stripe.Billing.Portal.API(sessions: .holding()),
                 meter: Stripe.Billing.Meter.API(events: .holding())
             ),
-            subscriptions: .holding(subscriptions),
+            subscriptions: .holding(subscriptions, prices: prices),
+            prices: .holding(prices),
+            invoices: .holding(invoices),
             refunds: .holding(refunds),
             disputes: .holding(disputes),
             connect: .holding(accounts)

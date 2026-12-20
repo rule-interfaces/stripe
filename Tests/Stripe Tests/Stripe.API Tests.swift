@@ -76,7 +76,9 @@ extension Stripe.API.Test.Unit {
                 "customers_update", "customers_create", "customers_retrieve", "coupons_retrieve",
                 "payment_methods_attach", "payment_methods_retrieve", "payment_methods_list",
                 "payment_intents_confirm", "payment_intents_create", "payment_intents_retrieve",
-                "billing_portal_sessions_create", "billing_meter_events_create", "subscriptions_retrieve",
+                "billing_portal_sessions_create", "billing_meter_events_create",
+                "subscriptions_update", "subscriptions_create", "subscriptions_cancel", "subscriptions_retrieve", "prices_list",
+                "invoices_list", "invoices_retrieve", "invoices_preview", "invoices_pay",
                 "refunds_list", "disputes_list",
                 "connect_accounts_create", "connect_accounts_retrieve", "connect_links_create", "connect_transfers_create",
             ]

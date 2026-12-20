@@ -12,6 +12,8 @@ extension Stripe {
             var payment: Stripe.Payment.API { get }
             var billing: Stripe.Billing.API { get }
             var subscriptions: Stripe.Subscriptions { get }
+            var prices: Stripe.Prices { get }
+            var invoices: Stripe.Invoices { get }
             var refunds: Stripe.Refunds { get }
             var disputes: Stripe.Disputes { get }
             var connect: Stripe.Connect.API { get }

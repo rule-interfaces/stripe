@@ -56,7 +56,7 @@
                     )
                 )
 
-            case .paid, .refunded, .disputed, nil:
+            case .paid, .refunded, .disputed, .declined, .settled, .charged, .refused, nil:
                 self = .other
             }
         }

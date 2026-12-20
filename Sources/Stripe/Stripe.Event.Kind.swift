@@ -6,5 +6,9 @@ extension Stripe.Event {
         case deleted = "customer.subscription.deleted"
         case refunded = "charge.refunded"
         case disputed = "charge.dispute.created"
+        case declined = "invoice.payment_failed"
+        case settled = "invoice.payment_succeeded"
+        case charged = "payment_intent.succeeded"
+        case refused = "payment_intent.payment_failed"
     }
 }

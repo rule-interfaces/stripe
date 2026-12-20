@@ -106,6 +106,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Stripe.Connect.API.Interface` (protocol)
 - `Stripe.Currency` (struct)
 - `Stripe.Customer` (struct)
+- `Stripe.Discount` (struct)
+- `Stripe.Discount.Grant` (struct)
 - `Stripe.Dispute` (struct)
 - `Stripe.Dispute.Page` (typealias)
 - `Stripe.Disputes` (struct)
@@ -139,8 +141,22 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Stripe.Idempotency.Key` (struct)
 - `Stripe.Identifier` (struct)
 - `Stripe.Invoice` (struct)
+- `Stripe.Invoice.Confirmation` (struct)
 - `Stripe.Invoice.Details` (struct)
+- `Stripe.Invoice.Expansion` (enum)
+- `Stripe.Invoice.Line` (struct)
+- `Stripe.Invoice.Line.Period` (struct)
+- `Stripe.Invoice.Line.Pricing` (struct)
+- `Stripe.Invoice.Line.Pricing.Details` (struct)
+- `Stripe.Invoice.Lines` (struct)
+- `Stripe.Invoice.Page` (struct)
 - `Stripe.Invoice.Parent` (struct)
+- `Stripe.Invoice.Pay` (struct)
+- `Stripe.Invoice.Preview` (struct)
+- `Stripe.Invoice.Preview.Change` (struct)
+- `Stripe.Invoice.Status` (enum)
+- `Stripe.Invoices` (struct)
+- `Stripe.Invoices.Interface` (protocol)
 - `Stripe.List` (struct)
 - `Stripe.Listed` (protocol)
 - `Stripe.Mode` (enum)
@@ -150,6 +166,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Stripe.Payment.Intent` (struct)
 - `Stripe.Payment.Link` (struct)
 - `Stripe.Price` (struct)
+- `Stripe.Price.Page` (struct)
+- `Stripe.Price.Recurring` (struct)
+- `Stripe.Price.Recurring.Interval` (enum)
+- `Stripe.Prices` (struct)
+- `Stripe.Prices.Interface` (protocol)
+- `Stripe.Product` (struct)
 - `Stripe.Refund` (struct)
 - `Stripe.Refund.Expansion` (enum)
 - `Stripe.Refund.Page` (struct)
@@ -157,7 +179,16 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Stripe.Refunds` (struct)
 - `Stripe.Refunds.Interface` (protocol)
 - `Stripe.Subscription` (struct)
+- `Stripe.Subscription.Create` (struct)
+- `Stripe.Subscription.Create.Item` (struct)
+- `Stripe.Subscription.Expansion` (enum)
+- `Stripe.Subscription.Item` (struct)
+- `Stripe.Subscription.Items` (struct)
+- `Stripe.Subscription.Payment` (enum)
+- `Stripe.Subscription.Proration` (enum)
 - `Stripe.Subscription.Status` (enum)
+- `Stripe.Subscription.Update` (struct)
+- `Stripe.Subscription.Update.Item` (struct)
 - `Stripe.Subscriptions` (struct)
 - `Stripe.Subscriptions.Interface` (protocol)
 - `Stripe.Tax` (enum)
@@ -216,6 +247,13 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `list(_:)`: `GET /`
 
+### `Stripe.Invoices`
+
+- `list(_:)`: `GET /`
+- `retrieve(id:expand:)`: `GET /`
+- `preview(_:)`: `POST /`
+- `pay(id:_:)`: `POST /`
+
 ### `Stripe.Payment.Intents`
 
 - `confirm(id:_:)`: `POST /`
@@ -228,12 +266,19 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `retrieve(id:)`: `GET /`
 - `list(customer:_:)`: `GET /`
 
+### `Stripe.Prices`
+
+- `list(_:)`: `GET /`
+
 ### `Stripe.Refunds`
 
 - `list(_:)`: `GET /`
 
 ### `Stripe.Subscriptions`
 
+- `update(id:_:)`: `POST /`
+- `create(_:key:)`: `POST /`
+- `cancel(id:)`: `DELETE /`
 - `retrieve(id:)`: `GET /`
 
 ### `Stripe.Transfers`
@@ -243,6 +288,17 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### `Stripe.Webhook`
 
 - `deliver(_:signature:)`: `POST /webhook`
+
+## Stripe API version
+
+The package sends `Stripe-Version: 2025-03-31.basil`. Each path and field of subscriptions, prices and invoices is taken from Stripe's specification at that version: `openapi/spec3.json` of [stripe/openapi](https://github.com/stripe/openapi) at tag `v1700`, whose `info.version` is `2025-03-31.basil`. These fields moved at that version:
+
+- The period of a subscription is on each item: `items.data[].current_period_end`. The subscription has no `current_period_end` and no `quantity`. `Stripe.Subscription.periodEnd` is the latest end of its items, and `Stripe.Subscription.quantity` is the sum of their quantities.
+- The upcoming invoice is `POST /v1/invoices/create_preview`. `GET /v1/invoices/upcoming` is gone. The change to preview goes in `subscription_details`.
+- An invoice has no `payment_intent`. The client secret that a page needs to confirm a card payment is `confirmation_secret.client_secret`, which Stripe gives only when it is expanded. A subscription is created with `expand[]=latest_invoice.confirmation_secret` unless the caller names other expansions.
+- A subscription and an invoice have `discounts`, a list of discount ids, and no `discount`. A create or an update takes `discounts[]` with a `coupon`, a `promotion_code` or a `discount`. The empty string that clears the discounts of a subscription is not offered.
+- An invoice has no `subscription`; it is `parent.subscription_details.subscription`. `Stripe.Invoice.subscription` stays for events of earlier versions.
+- A line of an invoice has no `price`; it is `pricing.price_details.price`.
 
 ## Laws
 

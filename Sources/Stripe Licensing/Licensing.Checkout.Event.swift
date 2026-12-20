@@ -41,7 +41,7 @@
                 }
                 self = .ended(subscription: subscription.id.description)
 
-            case .refunded, .disputed, nil:
+            case .refunded, .disputed, .declined, .settled, .charged, .refused, nil:
                 self = .other
             }
         }
