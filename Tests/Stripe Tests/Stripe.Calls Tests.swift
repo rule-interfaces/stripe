@@ -218,6 +218,25 @@ extension Stripe.API.Test.Unit {
     }
 
     @Test
+    func `the mode of a server key is read from its prefix`() {
+        #expect(Stripe.Mode(key: "sk_live_x") == .live)
+        #expect(Stripe.Mode(key: "rk_live_x") == .live)
+        #expect(Stripe.Mode(key: "sk_test_x") == .test)
+        #expect(Stripe.Mode(key: "rk_test_x") == .test)
+        #expect(Stripe.Mode(key: "pk_live_x") == nil)
+    }
+
+    @Test
+    func `a session writes the email of its customer and the default of a text field`() throws {
+        var create = Stripe.Checkout.Session.Create.invented
+        create.customerEmail = "a@example.com"
+        create.customFields = [.init(key: "company", label: .init(type: .custom, custom: "Company"), type: .text, text: .init(defaultValue: "A BV"))]
+        let body = text(try Stripe.API.router.request(for: .checkout(.sessions(.create(create, key: nil)))).content)
+        #expect(body.contains("custom_fields%5B0%5D%5Btext%5D%5Bdefault_value%5D=A+BV"))
+        #expect(body.contains("customer_email=a%40example.com"))
+    }
+
+    @Test
     func `the object of an event is read as the type its kind names`() throws {
         let body =
             #"{"id":"evt_1","type":"invoice.paid","created":1,"livemode":true,"data":{"object":{"id":"in_1","amount_paid":12100,"currency":"eur","total_excluding_tax":10000,"parent":{"subscription_details":{"subscription":"sub_1","metadata":{"sale":"grant"}}}}}}"#

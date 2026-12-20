@@ -14,6 +14,10 @@
                 let paid = Licensing.Checkout.address(purchase.paid),
                 let left = Licensing.Checkout.address(purchase.left)
             else { return nil }
+            var company = company
+            if let name = purchase.company, company.type == .text {
+                company.text = .init(defaultValue: name)
+            }
             var metadata = ["sale": Licensing.Checkout.sale, "plan": purchase.plan, "term": purchase.term.rawValue]
             metadata["holder"] = purchase.holder
             let yearly = purchase.term == .yearly
@@ -37,7 +41,8 @@
                 customFields: [company],
                 subscriptionData: yearly ? .init(metadata: ["sale": Licensing.Checkout.sale]) : nil,
                 customerCreation: yearly ? nil : .always,
-                managedPayments: managedPayments
+                managedPayments: managedPayments,
+                customerEmail: purchase.email
             )
         }
     }

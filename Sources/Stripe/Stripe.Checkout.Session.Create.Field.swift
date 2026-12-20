@@ -10,8 +10,10 @@ extension Stripe.Checkout.Session.Create {
         public var key: String
         public var label: Label
         public var type: Kind
+        public var text: Text?
 
-        public init(key: String, label: Label, type: Kind) {
+        public init(key: String, label: Label, type: Kind, text: Text? = nil) {
+            self.text = text
             self.key = key
             self.label = label
             self.type = type

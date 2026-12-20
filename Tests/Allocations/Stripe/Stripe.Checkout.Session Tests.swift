@@ -29,10 +29,10 @@
 
         @Test
         func
-            `Stripe.Checkout.Session.Create.init(mode:successURL:cancelURL:lineItems:metadata:billingAddressCollection:taxIDCollection:customFields:subscriptionData:customerCreation:invoiceCreation:managedPayments:) keeps the request`()
+            `Stripe.Checkout.Session.Create.init(mode:successURL:cancelURL:lineItems:metadata:billingAddressCollection:taxIDCollection:customFields:subscriptionData:customerCreation:invoiceCreation:managedPayments:customerEmail:) keeps the request`()
         {
             Self.record(
-                "Stripe.Checkout.Session.Create.init(mode:successURL:cancelURL:lineItems:metadata:billingAddressCollection:taxIDCollection:customFields:subscriptionData:customerCreation:invoiceCreation:managedPayments:)",
+                "Stripe.Checkout.Session.Create.init(mode:successURL:cancelURL:lineItems:metadata:billingAddressCollection:taxIDCollection:customFields:subscriptionData:customerCreation:invoiceCreation:managedPayments:customerEmail:)",
                 expected: 0
             ) {
                 Benchmark.consume(
@@ -48,8 +48,8 @@
         }
 
         @Test
-        func `Stripe.Checkout.Session.Create.Field.init(key:label:type:) keeps the field`() {
-            Self.record("Stripe.Checkout.Session.Create.Field.init(key:label:type:)", expected: 0) {
+        func `Stripe.Checkout.Session.Create.Field.init(key:label:type:text:) keeps the field`() {
+            Self.record("Stripe.Checkout.Session.Create.Field.init(key:label:type:text:)", expected: 0) {
                 Benchmark.consume(Stripe.Checkout.Session.Create.Field(key: "company", label: Self.companyLabel, type: .text))
             }
         }

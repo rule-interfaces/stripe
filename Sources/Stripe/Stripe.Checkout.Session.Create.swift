@@ -35,6 +35,9 @@ extension Stripe.Checkout.Session {
         // REASON: Stripe names these fields customer_creation and invoice_creation (https://docs.stripe.com/api/checkout/sessions/create).
         public var invoiceCreation: Toggle?
         public var managedPayments: Toggle?
+        // swift-linter:disable:next compound identifier
+        // REASON: Stripe names this field customer_email (https://docs.stripe.com/api/checkout/sessions/create).
+        public var customerEmail: String?
 
         public init(
             mode: Mode,
@@ -48,7 +51,8 @@ extension Stripe.Checkout.Session {
             subscriptionData: Subscription? = nil,
             customerCreation: Creation? = nil,
             invoiceCreation: Toggle? = nil,
-            managedPayments: Toggle? = nil
+            managedPayments: Toggle? = nil,
+            customerEmail: String? = nil
         ) {
             self.mode = mode
             self.successURL = successURL
@@ -62,6 +66,7 @@ extension Stripe.Checkout.Session {
             self.customerCreation = customerCreation
             self.invoiceCreation = invoiceCreation
             self.managedPayments = managedPayments
+            self.customerEmail = customerEmail
         }
     }
 }

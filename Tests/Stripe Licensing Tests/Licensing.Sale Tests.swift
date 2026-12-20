@@ -222,6 +222,23 @@
             let opened = await asked.bodies.values.joined()
             #expect(opened.contains("metadata%5Bholder%5D=buyer%40example.com"))
             #expect(!opened.contains("customer_email"))
+            #expect(!opened.contains("default_value"))
+            let known = Licensing.Purchase(
+                plan: "small",
+                label: "Licence, small company",
+                term: .once,
+                amount: 2_500_000,
+                currency: "EUR",
+                paid: "https://rule.codes/licence/thanks?payment=",
+                left: "https://rule.codes/licence",
+                email: "buyer@example.com",
+                company: "Example B.V."
+            )
+            _ = try await sale.checkout.open(purchase: known)
+            let prefilled = await asked.bodies.values.joined()
+            #expect(prefilled.contains("customer_email=buyer%40example.com"))
+            #expect(prefilled.contains("custom_fields%5B0%5D%5Btext%5D%5Bdefault_value%5D=Example+B.V."))
+            #expect(!opened.contains("customer_email"))
             #expect(opened.contains("managed_payments%5Benabled%5D=true"))
             #expect(opened.contains("product_data%5D%5Btax_code%5D=txcd_10202003"))
             #expect(!opened.contains("tax_id_collection") && !opened.contains("invoice_creation"))
