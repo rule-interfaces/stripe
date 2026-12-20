@@ -16,6 +16,7 @@ let package = Package(
         .library(name: "Stripe HTTP Client", targets: ["Stripe HTTP Client"]),
         .library(name: "Stripe Test Support", targets: ["Stripe Test Support"]),
         .library(name: "Stripe Licensing", targets: ["Stripe Licensing"]),
+        .library(name: "Stripe JS", targets: ["Stripe JS"]),
     ],
     traits: [
         .trait(name: "HTTPClient", description: "Stripe HTTP Client: the origin, the bearer key and the version header over http-client"),
@@ -23,6 +24,10 @@ let package = Package(
             name: "Licensing",
             description: "Stripe Licensing: the Checkout, Meter and Payouts of licensing over Stripe Checkout, Billing and Connect",
             enabledTraits: ["HTTPClient"]
+        ),
+        .trait(
+            name: "JS",
+            description: "Stripe JS: a card form of Stripe.js on a page, with its script and the script element for js.stripe.com/v3"
         ),
     ],
     dependencies: [
@@ -50,6 +55,12 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/sql", branch: "main"),
         .package(url: "https://github.com/rule-codes/sqlite", branch: "main"),
+        .package(
+            url: "https://github.com/rule-codes/html",
+            branch: "main",
+            traits: [.trait(name: "Site", condition: .when(traits: ["JS"]))]
+        ),
+        .package(url: "https://github.com/rule-codes/whatwg-html", branch: "main"),
     ],
     targets: [
         .target(
@@ -96,14 +107,22 @@ let package = Package(
             dependencies: [
                 .target(name: "Stripe"),
                 .target(name: "Stripe HTTP Client"),
-                .product(name: "Licensing", package: "licensing"),
-                .product(name: "HTTP", package: "http"),
-                .product(name: "HTTP Client", package: "http-client"),
-                .product(name: "HTTP Client Interface", package: "http-client"),
-                .product(name: "JSON", package: "json"),
-                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
-                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
-                .product(name: "Time", package: "time"),
+                .product(name: "Licensing", package: "licensing", condition: .when(traits: ["Licensing"])),
+                .product(name: "HTTP", package: "http", condition: .when(traits: ["Licensing"])),
+                .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["Licensing"])),
+                .product(name: "HTTP Client Interface", package: "http-client", condition: .when(traits: ["Licensing"])),
+                .product(name: "JSON", package: "json", condition: .when(traits: ["Licensing"])),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["Licensing"])),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["Licensing"])),
+                .product(name: "Time", package: "time", condition: .when(traits: ["Licensing"])),
+            ]
+        ),
+        .target(
+            name: "Stripe JS",
+            dependencies: [
+                .target(name: "Stripe"),
+                .product(name: "HTML Site", package: "html", condition: .when(traits: ["JS"])),
+                .product(name: "WHATWG HTML", package: "whatwg-html", condition: .when(traits: ["JS"])),
             ]
         ),
         .target(
@@ -136,6 +155,14 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+            ]
+        ),
+        .testTarget(
+            name: "Stripe JS Tests",
+            dependencies: [
+                .target(name: "Stripe JS"),
+                .target(name: "Stripe"),
+                .product(name: "HTML Site", package: "html", condition: .when(traits: ["JS"])),
             ]
         ),
         .testTarget(

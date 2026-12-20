@@ -11,6 +11,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Stripe HTTP Client", package: "stripe")`
 - `.product(name: "Stripe Test Support", package: "stripe")`
 - `.product(name: "Stripe Licensing", package: "stripe")`
+- `.product(name: "Stripe JS", package: "stripe")`
 
 ## Products
 
@@ -18,11 +19,13 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Stripe HTTP Client` (library)
 - `Stripe Test Support` (library)
 - `Stripe Licensing` (library)
+- `Stripe JS` (library)
 
 ## Traits
 
 - `HTTPClient`
 - `Licensing`
+- `JS`
 
 ## Platforms
 
@@ -203,6 +206,17 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Stripe.Webhook.Interface` (protocol)
 - `Stripe.Webhook.Signature` (struct)
 
+### Stripe_JS
+
+- `Stripe.JS` (enum)
+- `Stripe.JS.Card` (struct)
+- `Stripe.JS.Card.Answer` (enum)
+- `Stripe.JS.Card.Form` (struct)
+- `Stripe.JS.Card.Hook` (enum)
+- `Stripe.JS.Card.Mode` (enum)
+- `Stripe.JS.Card.Script` (enum)
+- `Stripe.JS.Element` (struct)
+
 ### Stripe_Test_Support
 
 - `Stripe.API.Laws` (enum)
@@ -299,6 +313,18 @@ The package sends `Stripe-Version: 2025-03-31.basil`. Each path and field of sub
 - A subscription and an invoice have `discounts`, a list of discount ids, and no `discount`. A create or an update takes `discounts[]` with a `coupon`, a `promotion_code` or a `discount`. The empty string that clears the discounts of a subscription is not offered.
 - An invoice has no `subscription`; it is `parent.subscription_details.subscription`. `Stripe.Invoice.subscription` stays for events of earlier versions.
 - A line of an invoice has no `price`; it is `pricing.price_details.price`.
+
+## Card form
+
+`Stripe JS`, behind the trait `JS`, puts a card form of Stripe.js on a page. Without the trait the package does not take html.
+
+- `Stripe.JS.Element` is the script element that loads Stripe.js from `Stripe.JS.address`, `https://js.stripe.com/v3/`. Put it in the head, before the form.
+- `Stripe.JS.Card` holds the publishable key, the name of the hidden field for the payment method, the id of the element that shows a failure, and the `Mode`.
+- `Stripe.JS.Card.Form` is a POST form to its `action` that carries the card in the attributes `Stripe.JS.Card.Hook` names. It holds the element the card is mounted in, the hidden field of the payment method, in mode `confirm(field:)` the hidden field of the payment intent, and the page's own fields. Then comes the script `Stripe.JS.Card.Script.source`.
+- The script mounts Stripe's card element and shows Stripe's error in the failure element. On submit it disables the submit buttons, creates a payment method with the publishable key and puts its id in the field. A failure shows Stripe's message and enables the buttons again.
+- Mode `submit` then submits the form.
+- Mode `confirm` posts the form's fields, URL-encoded, to its `action` by fetch, with `Accept: application/json`. The server answers with the keys of `Stripe.JS.Card.Answer`: `error`, a message to show; `action` with `client_secret`, to confirm the card payment with that secret, put the payment intent's id (or the answer's `id`) in the second field and submit the form; or `address`, a page to go to.
+- The script never changes, so a content security policy allows it by the hash of its `rawValue`. Stripe.js itself needs `https://js.stripe.com` in `script-src` and `frame-src`. The script binds each form once.
 
 ## Laws
 
