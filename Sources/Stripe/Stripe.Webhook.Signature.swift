@@ -37,8 +37,10 @@ extension Stripe.Webhook.Signature {
 
     public func verify(_ body: [UInt8], secret: String, at seconds: Int64, tolerance: Int64 = 300) throws(Stripe.Webhook.Failure) {
         guard let sent = Int64(stamp) else { throw .missing }
-        let expected = Stripe.Webhook.Signature(of: body, stamp: stamp, secret: secret).codes
-        guard codes.contains(where: { code in expected.contains { Stripe.Webhook.Signature.same(code, $0) } }) else {
+        guard let expected = Stripe.Webhook.Signature(of: body, stamp: stamp, secret: secret).codes.first else {
+            throw .mismatch
+        }
+        guard codes.contains(where: { Stripe.Webhook.Signature.same($0, expected) }) else {
             throw .mismatch
         }
         guard abs(seconds - sent) <= tolerance else { throw .stale }
