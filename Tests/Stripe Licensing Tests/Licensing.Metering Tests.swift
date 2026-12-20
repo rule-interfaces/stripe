@@ -36,7 +36,7 @@
 
         static func metering(acts: Acts = Acts(), stripe: Stripe.API = .holding([])) async throws -> (Licensing.Metering, Interface.Recording<Stripe.API.Call>) {
             let database = try SQLite.Database()
-            try await Licensing_Schema.migrate(database)
+            try await Licensing.Schema.migrate(database)
             let recording = Interface.Recording<Stripe.API.Call>()
             let metering = Licensing.Metering(
                 subscriptions: Licensing.Subscriptions(database),
@@ -181,7 +181,7 @@
             var stripe = Stripe.API.holding([])
             stripe.billing.meter = down.billing.meter
             let database = try SQLite.Database()
-            try await Licensing_Schema.migrate(database)
+            try await Licensing.Schema.migrate(database)
             let subscriptions = Licensing.Subscriptions(database)
             let recording = Interface.Recording<Stripe.API.Call>()
             func metering(_ stripe: Stripe.API) -> Licensing.Metering {

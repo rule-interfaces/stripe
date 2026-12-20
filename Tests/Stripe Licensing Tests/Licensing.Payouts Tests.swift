@@ -45,17 +45,17 @@
 
             let pool = Licensing.Pool(percent: 50, packages: [.init(name: "html", weight: 3, creators: ["ada"]), .init(name: "json", creators: ["grace"])])
             let january = try Licensing.Payout.Period.month(of: 1_800_000_000)
-            let owed = try await Licensing.Sale.payouts(for: "ada", in: january, by: pool, test: true, in: sale)
+            let owed = try await Licensing.Sale.payouts(for: "ada", in: january, by: pool, mode: .test, in: sale)
             #expect(owed.map(\.amount) == [187_500])
             #expect(owed.map(\.currency) == ["eur"])
-            #expect(try await Licensing.Sale.payouts(for: "ada", in: try january.previous, by: pool, test: true, in: sale).isEmpty)
+            #expect(try await Licensing.Sale.payouts(for: "ada", in: try january.previous, by: pool, mode: .test, in: sale).isEmpty)
 
             await #expect(throws: Licensing.Payout.Failure.unready) {
-                try await Licensing.Sale.pay("ada", to: "acct_new", in: january, by: pool, test: true, over: Self.payouts, in: sale)
+                try await Licensing.Sale.pay("ada", to: "acct_new", in: january, by: pool, mode: .test, over: Self.payouts, in: sale)
             }
-            let paid = try await Licensing.Sale.pay("ada", to: "acct_ready", in: january, by: pool, test: true, over: Self.payouts, in: sale)
+            let paid = try await Licensing.Sale.pay("ada", to: "acct_ready", in: january, by: pool, mode: .test, over: Self.payouts, in: sale)
             #expect(paid == [.init(payout: owed[0], reference: "tr_test_payout-ada-1798761600-1801440000-eur-test")])
-            #expect(try await Licensing.Sale.pay("linus", to: "acct_new", in: january, by: pool, test: true, over: Self.payouts, in: sale).isEmpty)
+            #expect(try await Licensing.Sale.pay("linus", to: "acct_new", in: january, by: pool, mode: .test, over: Self.payouts, in: sale).isEmpty)
         }
     }
 #endif
