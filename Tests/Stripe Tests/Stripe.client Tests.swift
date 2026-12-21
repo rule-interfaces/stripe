@@ -23,6 +23,7 @@
     extension Stripe.Version.Test.Integration {
         @Test(.timeLimit(.minutes(1)))
         func `the client sends each call to Stripe's origin with the bearer key and the version`() async throws {
+            // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
             let asked = Mutex<[HTTP.Router.Request]>([])
             let fake = Stripe.API.served(.holding([.invented(1)]))
             let network = HTTP.Client.answered { request in
