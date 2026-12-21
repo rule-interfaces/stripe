@@ -9,8 +9,8 @@ import IETF_RFC_9110
 import Interface
 import Interface_Test_Support
 import JSON
-import MCP
-import MCP_Interface
+import Model_Context_Protocol_Interface
+import Model_Context_Protocol_Server
 import Operation_Walk
 import Stripe
 import Stripe_Test_Support
@@ -68,7 +68,7 @@ extension Stripe.API.Test.Unit {
 
     @Test
     func `the MCP tools of the root are named by the path to each operation`() {
-        let tools = MCP.Server.Tool.tools(of: Stripe.API.holding([]))
+        let tools = ModelContextProtocol.Server.Tool.tools(of: Stripe.API.holding([]))
 
         #expect(
             tools.map(\.definition.name) == [
