@@ -17,7 +17,7 @@
             company: Stripe.Checkout.Session.Create.Field,
             billingAddress: Stripe.Checkout.Session.Create.Collection,
             managedPayments: Stripe.Checkout.Session.Create.Toggle,
-            version: Swift.String = "2025-03-31.basil",
+            version: Stripe.Version = "2025-03-31.basil",
             tolerance: Swift.Int = 300
         ) -> Self {
             let stripe = Self.api(key: key, version: version, over: client)
@@ -54,9 +54,9 @@
     }
 
     extension Licensing.Checkout {
-        static func api(key: Swift.String, version: Swift.String, over client: HTTP.Client) -> Stripe.API? {
+        static func api(key: Swift.String, version: Stripe.Version, over client: HTTP.Client) -> Stripe.API? {
             do throws(IETF.RFC.`9110`.Field.Error) {
-                return Stripe.API(over: try Stripe.client(key: key, version: Stripe.Version(version), over: client))
+                return Stripe.API(over: try Stripe.client(key: key, version: version, over: client))
             } catch {
                 return nil
             }

@@ -1,4 +1,5 @@
 import Byte
+import Email
 import HTTP
 import HTTP_Router
 import HTTP_Router_Interface
@@ -33,7 +34,7 @@ extension Stripe.API.Test.Unit {
         #expect(session.subscription == nil)
         #expect(session.customer?.id == "cus_1")
         #expect(session.paymentIntent?.id == "pi_1")
-        #expect(session.customerDetails == .init(email: "buyer@example.com", name: "A. Buyer"))
+        #expect(session.customerDetails == .init(email: try Email.Address("buyer@example.com"), name: "A. Buyer"))
         #expect(session.totalDetails?.amountTax == 105_000)
         #expect(session.currency?.code == .eur)
         #expect(session.customFields == [.init(key: "company", text: .init(value: "Example B.V."))])

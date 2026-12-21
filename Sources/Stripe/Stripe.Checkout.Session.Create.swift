@@ -1,4 +1,7 @@
 import Coder_Macros
+public import Email
+import Email_Form
+import Email_JSON
 public import Form
 public import Form_Macros
 public import JSON
@@ -37,7 +40,7 @@ extension Stripe.Checkout.Session {
         public var managedPayments: Toggle?
         // swift-linter:disable:next compound identifier
         // REASON: Stripe names this field customer_email (https://docs.stripe.com/api/checkout/sessions/create).
-        public var customerEmail: String?
+        public var customerEmail: Email.Address?
 
         public init(
             mode: Mode,
@@ -52,7 +55,7 @@ extension Stripe.Checkout.Session {
             customerCreation: Creation? = nil,
             invoiceCreation: Toggle? = nil,
             managedPayments: Toggle? = nil,
-            customerEmail: String? = nil
+            customerEmail: Email.Address? = nil
         ) {
             self.mode = mode
             self.successURL = successURL

@@ -55,7 +55,7 @@
             managedPayments: Stripe.Checkout.Session.Create.Toggle,
             version: Stripe.Version = "2025-03-31.basil"
         ) -> Self {
-            guard let stripe = Licensing.Checkout.api(key: key, version: version.description, over: client) else {
+            guard let stripe = Licensing.Checkout.api(key: key, version: version, over: client) else {
                 return Self(
                     open: { _ throws(Licensing.Checkout.Failure) in throw .unavailable(0) },
                     report: { _ throws(Licensing.Checkout.Failure) in throw .unavailable(0) },

@@ -1,4 +1,7 @@
 import Coder_Macros
+public import Email
+import Email_Form
+import Email_JSON
 public import Form
 public import Form_Macros
 public import JSON
@@ -13,22 +16,18 @@ extension Stripe.Payment.Intent {
         public var customer: Stripe.Identifier<Stripe.Customer>?
         public var description: String?
         public var metadata: [String: String]
-        // swift-linter:disable:next raw concept
-        // REASON: Stripe takes the address as the customer typed it (https://docs.stripe.com/api/payment_intents/create).
-        public var receiptEmail: String?
+        public var receiptEmail: Email.Address?
         public var paymentMethod: Stripe.Identifier<Stripe.Payment.Method>?
         public var statementDescriptorSuffix: String?
         public var confirm: Bool?
 
-        // swift-linter:disable:next raw concept
-        // REASON: Stripe takes the address as the customer typed it (https://docs.stripe.com/api/payment_intents/create).
         public init(
             amount: Int64,
             currency: Stripe.Currency,
             customer: Stripe.Identifier<Stripe.Customer>? = nil,
             description: String? = nil,
             metadata: [String: String] = [:],
-            receiptEmail: String? = nil,
+            receiptEmail: Email.Address? = nil,
             paymentMethod: Stripe.Identifier<Stripe.Payment.Method>? = nil,
             statementDescriptorSuffix: String? = nil,
             confirm: Bool? = nil

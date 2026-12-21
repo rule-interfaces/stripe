@@ -1,8 +1,10 @@
+import Email
 import HTTP
 import HTTP_Router
 import HTTP_Router_Interface
 import IETF_RFC_3986
 import IETF_RFC_9110
+import ISO_3166
 import Interface
 import JSON
 import Stripe
@@ -34,7 +36,7 @@ extension Stripe.API.Test.Unit {
 
     @Test
     func `an express account asks for transfers, and its onboarding link names its two addresses`() throws {
-        let account = Stripe.API.Call.connect(.accounts(.create(.init(email: "ada@example.com"), key: nil)))
+        let account = try Stripe.API.Call.connect(.accounts(.create(.init(email: Email.Address("ada@example.com")), key: nil)))
         let request = try Stripe.API.router.request(for: account)
 
         #expect(request.target.reference == "/v1/accounts")
@@ -71,7 +73,7 @@ extension Stripe.API.Test.Unit {
         let account = try Stripe.Account.coder.parse(
             #"{"id":"acct_1","object":"account","email":"ada@example.com","country":"NL","payouts_enabled":true,"details_submitted":true,"metadata":{}}"#
         )
-        #expect(account == Stripe.Account(id: "acct_1", email: "ada@example.com", country: "NL", payable: true, submitted: true, metadata: [:]))
+        #expect(try account == Stripe.Account(id: "acct_1", email: Email.Address("ada@example.com"), country: ISO.`3166`.Territory("NL"), payable: true, submitted: true, metadata: [:]))
 
         let transfer = try Stripe.Transfer.coder.parse(
             #"{"id":"tr_1","object":"transfer","amount":1250,"currency":"eur","destination":"acct_1","transfer_group":"payout-2026-11","created":1765400000,"livemode":false,"reversed":false,"metadata":{"creator":"ada"}}"#
@@ -89,7 +91,7 @@ extension Stripe.API.Test.Integration {
         let ready = Stripe.Account(id: "acct_ready", payable: true)
         let stripe = Stripe.API(sending: Stripe.API.served(.holding([], accounts: [ready, Stripe.Account(id: "acct_new", payable: false)])))
 
-        #expect(try await stripe.connect.accounts.create(.init(email: "ada@example.com"), key: "ada").id == "acct_test_ada")
+        #expect(try await stripe.connect.accounts.create(.init(email: Email.Address("ada@example.com")), key: "ada").id == "acct_test_ada")
         #expect(try await stripe.connect.accounts.retrieve(id: "acct_ready") == ready)
         let link = try await stripe.connect.links.create(
             .init(

@@ -1,3 +1,4 @@
+import Email
 import HTTP
 import HTTP_Router
 import IETF_RFC_3986
@@ -64,7 +65,7 @@ extension Stripe.API.Test.Unit {
             customer: "cus_1",
             description: "Gift",
             metadata: ["gift": "true"],
-            receiptEmail: "a@example.com",
+            receiptEmail: try Email.Address("a@example.com"),
             paymentMethod: "pm_1",
             statementDescriptorSuffix: "GIFT",
             confirm: true
@@ -127,7 +128,7 @@ extension Stripe.API.Test.Unit {
         #expect(intent.currency?.code == .usd)
         #expect(intent.customer?.id == "cus_1")
         #expect(intent.paymentMethod?.id == "pm_1")
-        #expect(intent.receiptEmail == "a@example.com")
+        #expect(intent.receiptEmail == (try Email.Address("a@example.com")))
         #expect(intent.statementDescriptorSuffix == "GIFT")
         #expect(intent.metadata == ["gift": "true"])
         #expect(intent.latestCharge == nil)

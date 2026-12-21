@@ -1,4 +1,5 @@
 #if Licensing
+    import Email
     import HTTP
     import Licensing
     import Licensing_Sale
@@ -8,15 +9,17 @@
     import Testing
 
     @Suite struct `Licensing.Payouts Tests` {
-        static let ready = Stripe.Account(id: "acct_ready", email: "ada@example.com", payable: true, submitted: true)
-        static let unready = Stripe.Account(id: "acct_new", email: "ada@example.com", payable: false, submitted: false)
-
         static var payouts: Licensing.Payouts {
-            .stripe(Stripe.API(sending: Stripe.API.served(.holding([], accounts: [ready, unready]))))
+            get throws {
+                let address = try Email.Address("ada@example.com")
+                let ready = Stripe.Account(id: "acct_ready", email: address, payable: true, submitted: true)
+                let unready = Stripe.Account(id: "acct_new", email: address, payable: false, submitted: false)
+                return .stripe(Stripe.API(sending: Stripe.API.served(.holding([], accounts: [ready, unready]))))
+            }
         }
 
         @Test func `a creator's account is opened, onboarded on Stripe's page, and ready once it can be paid`() async throws {
-            let payouts = Self.payouts
+            let payouts = try Self.payouts
             #expect(try await payouts.open(creator: "ada", email: "ada@example.com") == "acct_test_creator-ada")
             #expect(
                 try await payouts.onboard(account: "acct_new", back: "https://rule.codes/creator", again: "https://rule.codes/creator/again")
@@ -51,11 +54,11 @@
             #expect(try await Licensing.Sale.payouts(for: "ada", in: try january.previous, by: pool, mode: .test, in: sale).isEmpty)
 
             await #expect(throws: Licensing.Payout.Failure.unready) {
-                try await Licensing.Sale.pay("ada", to: "acct_new", in: january, by: pool, mode: .test, over: Self.payouts, in: sale)
+                try await Licensing.Sale.pay("ada", to: "acct_new", in: january, by: pool, mode: .test, over: try Self.payouts, in: sale)
             }
-            let paid = try await Licensing.Sale.pay("ada", to: "acct_ready", in: january, by: pool, mode: .test, over: Self.payouts, in: sale)
+            let paid = try await Licensing.Sale.pay("ada", to: "acct_ready", in: january, by: pool, mode: .test, over: try Self.payouts, in: sale)
             #expect(paid == [.init(payout: owed[0], reference: "tr_test_payout-ada-1798761600-1801440000-eur-test")])
-            #expect(try await Licensing.Sale.pay("linus", to: "acct_new", in: january, by: pool, mode: .test, over: Self.payouts, in: sale).isEmpty)
+            #expect(try await Licensing.Sale.pay("linus", to: "acct_new", in: january, by: pool, mode: .test, over: try Self.payouts, in: sale).isEmpty)
         }
     }
 #endif

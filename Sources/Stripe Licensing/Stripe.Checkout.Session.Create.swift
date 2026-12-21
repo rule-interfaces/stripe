@@ -1,4 +1,6 @@
 #if Licensing
+    import Email
+    import IETF_RFC_6531
     import Licensing
     import Stripe
 
@@ -14,6 +16,16 @@
                 let paid = Licensing.Checkout.address(purchase.paid),
                 let left = Licensing.Checkout.address(purchase.left)
             else { return nil }
+            let email: Email.Address?
+            if let written = purchase.email {
+                do throws(IETF.RFC.`6531`.Mailbox.Error) {
+                    email = try Email.Address(written)
+                } catch {
+                    return nil
+                }
+            } else {
+                email = nil
+            }
             var company = company
             if let name = purchase.company, company.type == .text {
                 company.text = .init(defaultValue: name)
@@ -42,7 +54,7 @@
                 subscriptionData: yearly ? .init(metadata: ["sale": Licensing.Checkout.sale]) : nil,
                 customerCreation: yearly ? nil : .always,
                 managedPayments: managedPayments,
-                customerEmail: purchase.email
+                customerEmail: email
             )
         }
     }

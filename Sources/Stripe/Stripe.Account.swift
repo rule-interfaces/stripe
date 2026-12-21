@@ -1,13 +1,17 @@
 import Coder_Macros
+public import Email
+import Email_JSON
+public import ISO_3166
 public import JSON
+import JSON_ISO_3166
 public import JSON_Macros
 
 extension Stripe {
     @Coded(keys: .snake, nulls: .omitted)
     @frozen public struct Account: JSON.Coded, Hashable, Sendable, Identifiable {
         public var id: Stripe.Identifier<Account>
-        public var email: String?
-        public var country: String?
+        public var email: Email.Address?
+        public var country: ISO.`3166`.Territory?
         @Named("payouts_enabled")
         public var payable: Bool?
         @Named("details_submitted")
@@ -16,8 +20,8 @@ extension Stripe {
 
         public init(
             id: Stripe.Identifier<Account>,
-            email: String? = nil,
-            country: String? = nil,
+            email: Email.Address? = nil,
+            country: ISO.`3166`.Territory? = nil,
             payable: Bool? = nil,
             submitted: Bool? = nil,
             metadata: [String: String]? = nil

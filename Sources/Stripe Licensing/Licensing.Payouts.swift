@@ -1,4 +1,6 @@
 #if Licensing
+    import Email
+    import IETF_RFC_6531
     public import HTTP
     public import HTTP_Client
     public import Licensing
@@ -8,7 +10,13 @@
         public static func stripe(_ stripe: Stripe.API) -> Self {
             Self(
                 open: { input throws(Licensing.Payout.Failure) in
-                    let create = Stripe.Account.Create(email: input.email, metadata: [Self.creator: input.creator])
+                    let email: Email.Address
+                    do throws(IETF.RFC.`6531`.Mailbox.Error) {
+                        email = try Email.Address(input.email)
+                    } catch {
+                        throw .malformed
+                    }
+                    let create = Stripe.Account.Create(email: email, metadata: [Self.creator: input.creator])
                     do throws(Stripe.Failure) {
                         return try await stripe.connect.accounts.create(create, key: .init("creator-" + input.creator)).id.description
                     } catch {
@@ -42,7 +50,7 @@
         }
 
         public static func stripe(key: Swift.String, over client: HTTP.Client, version: Stripe.Version = "2025-03-31.basil") -> Self {
-            guard let stripe = Licensing.Checkout.api(key: key, version: version.description, over: client) else {
+            guard let stripe = Licensing.Checkout.api(key: key, version: version, over: client) else {
                 return Self(
                     open: { _ throws(Licensing.Payout.Failure) in throw .unavailable(0) },
                     onboard: { _ throws(Licensing.Payout.Failure) in throw .unavailable(0) },

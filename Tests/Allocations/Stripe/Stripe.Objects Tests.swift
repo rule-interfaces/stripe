@@ -1,5 +1,6 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
+    import Email
     import Stripe
     import Testing
 
@@ -28,8 +29,9 @@
         }
 
         @Test
-        func `Stripe.Customer.init(id:email:name:) keeps the customer`() {
-            Self.record("Stripe.Customer.init(id:email:name:)", expected: 0) { Benchmark.consume(Stripe.Customer(id: "cus_1", email: "a@example.com", name: "A")) }
+        func `Stripe.Customer.init(id:email:name:) keeps the customer`() throws {
+            let email = try Email.Address("a@example.com")
+            Self.record("Stripe.Customer.init(id:email:name:)", expected: 0) { Benchmark.consume(Stripe.Customer(id: "cus_1", email: email, name: "A")) }
         }
 
         @Test

@@ -1,5 +1,6 @@
 import Byte
 import Cardinal
+import Email
 import HTTP
 import HTTP_Router
 import HTTP_Router_Interface
@@ -18,7 +19,7 @@ extension Stripe.API.Test.Unit {
         let page = Stripe.Checkout.Session.Page(
             limit: 100,
             startingAfter: "cs_test_1",
-            customerDetails: .init(email: "a+b@example.com"),
+            customerDetails: .init(email: try Email.Address("a+b@example.com")),
             status: .complete,
             expand: [.init(.charge)]
         )
@@ -190,7 +191,7 @@ extension Stripe.API.Test.Unit {
         #expect(first.amountTotal == 1_500)
         #expect(first.currency?.code == .eur)
         #expect(first.totalDetails?.amountTax == 260)
-        #expect(first.customerDetails == .init(email: "a@example.com", name: "A"))
+        #expect(try first.customerDetails == .init(email: Email.Address("a@example.com"), name: "A"))
         #expect(first.customFields == [.init(key: "company", text: .init(value: "A BV"))])
         #expect(second.paymentStatus == .waived)
         #expect(second.paymentIntent?.object?.latestCharge?.object == Stripe.Charge(id: "ch_1", refunded: true, disputed: false))
@@ -229,7 +230,7 @@ extension Stripe.API.Test.Unit {
     @Test
     func `a session writes the email of its customer and the default of a text field`() throws {
         var create = Stripe.Checkout.Session.Create.invented
-        create.customerEmail = "a@example.com"
+        create.customerEmail = try Email.Address("a@example.com")
         create.customFields = [.init(key: "company", label: .init(type: .custom, custom: "Company"), type: .text, text: .init(defaultValue: "A BV"))]
         let body = text(try Stripe.API.router.request(for: .checkout(.sessions(.create(create, key: nil)))).content)
         #expect(body.contains("custom_fields%5B0%5D%5Btext%5D%5Bdefault_value%5D=A+BV"))

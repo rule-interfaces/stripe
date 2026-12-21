@@ -1,3 +1,4 @@
+import Email
 import HTTP
 import HTTP_Router
 import IETF_RFC_3986
@@ -10,7 +11,7 @@ extension Stripe.API.Test.Unit {
     @Test
     func `a customer is created with a form of what Stripe documents and the key as a header`() throws {
         let create = Stripe.Customer.Create(
-            email: "a@example.com",
+            email: try Email.Address("a@example.com"),
             description: "Member",
             metadata: ["plan": "year"],
             paymentMethod: "pm_1",
@@ -78,7 +79,7 @@ extension Stripe.API.Test.Unit {
         let customer = try Stripe.Customer.coder.parse(body)
 
         #expect(customer.id == "cus_NffrFeUfNV2Hib")
-        #expect(customer.email == "jennyrosen@example.com")
+        #expect(try customer.email == Email.Address("jennyrosen@example.com"))
         #expect(customer.name == "Jenny Rosen")
         #expect(customer.balance == -500)
         #expect(customer.metadata == ["plan": "year"])
@@ -117,7 +118,7 @@ extension Stripe.API.Test.Unit {
 
     @Test
     func `the served fake keeps no change but answers a customer, a coupon and a refusal`() async throws {
-        let customer = Stripe.Customer(id: "cus_1", email: "a@example.com", balance: 100, metadata: ["a": "1"])
+        let customer = try Stripe.Customer(id: "cus_1", email: Email.Address("a@example.com"), balance: 100, metadata: ["a": "1"])
         let coupon = Stripe.Coupon(id: "SUMMER25", duration: .once, percentOff: 25, valid: true)
         let stripe = Stripe.API(sending: Stripe.API.served(.holding([], customers: [customer], coupons: [coupon])))
 
@@ -130,7 +131,7 @@ extension Stripe.API.Test.Unit {
         #expect(updated.balance == -50)
         #expect(updated.metadata == ["a": "1", "b": "2"])
         #expect(updated.invoiceSettings?.defaultPaymentMethod == .id("pm_2"))
-        let created = try await stripe.customers.create(.init(email: "b@example.com", paymentMethod: "pm_3"), key: "k1")
+        let created = try await stripe.customers.create(.init(email: Email.Address("b@example.com"), paymentMethod: "pm_3"), key: "k1")
         #expect(created.id == "cus_test_k1")
         #expect(created.invoiceSettings?.defaultPaymentMethod == .id("pm_3"))
         await #expect(throws: Stripe.Failure.refused(.missing("cus_9", kind: "customer"), .notFound)) {

@@ -1,4 +1,5 @@
 #if Licensing
+    import Email
     import JSON
     import Licensing
     import Stripe
@@ -57,7 +58,7 @@
                 self = .other
                 return
             }
-            guard let email = session.customerDetails?.email,
+            guard let email = session.customerDetails?.email?.address,
                 let plan = session.metadata?["plan"],
                 let term = session.metadata?["term"].flatMap(Licensing.Grant.Term.init(rawValue:)),
                 let amount = session.amountTotal,
