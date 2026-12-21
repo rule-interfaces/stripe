@@ -1,4 +1,5 @@
 #if Licensing
+    import Cardinal
     import Email
     import JSON
     import Licensing
@@ -72,8 +73,8 @@
                     email: email,
                     plan: plan,
                     term: term,
-                    amount: Swift.Int(amount),
-                    tax: Swift.Int(session.totalDetails?.amountTax ?? 0),
+                    amount: Cardinal(UInt(clamping: amount)),
+                    tax: Cardinal(UInt(clamping: session.totalDetails?.amountTax ?? 0)),
                     currency: currency.rawValue,
                     subscription: session.subscription?.id.description,
                     test: !event.livemode,
@@ -94,8 +95,8 @@
             self = .received(
                 id: invoice.id.description,
                 subscription: subscription.id.description,
-                amount: Swift.Int(invoice.amountPaid),
-                tax: Swift.Int(Swift.max(0, invoice.amountPaid - (invoice.totalExcludingTax ?? invoice.amountPaid))),
+                amount: Cardinal(UInt(clamping: invoice.amountPaid)),
+                tax: Cardinal(UInt(clamping: invoice.amountPaid - (invoice.totalExcludingTax ?? invoice.amountPaid))),
                 currency: invoice.currency.rawValue,
                 test: !event.livemode
             )

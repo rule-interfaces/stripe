@@ -49,9 +49,9 @@
             return (metering, recording)
         }
 
-        static func delivery(_ body: String, at moment: Int = 1_800_000_000) -> Licensing.Checkout.Delivery {
+        static func delivery(_ body: String, at moment: Int64 = 1_800_000_000) -> Licensing.Checkout.Delivery {
             let bytes = Array(body.utf8)
-            return .init(body: bytes, signature: Stripe.Webhook.Signature(of: bytes, stamp: String(moment), secret: secret).description, moment: moment)
+            return .init(body: bytes, signature: Stripe.Webhook.Signature(of: bytes, stamp: String(moment), secret: secret).description, moment: at(moment))
         }
 
         static func completed(_ subscription: String = "sub_1", holder: String = "account-7", sale: String = "licensing-meter", status: String = "no_payment_required") -> String {

@@ -1,10 +1,12 @@
 #if Licensing
+    import Cardinal
     import Email
     import IETF_RFC_6531
     public import HTTP
     public import HTTP_Client
     public import Licensing
     public import Stripe
+    import Time
 
     extension Licensing.Payouts {
         public static func stripe(_ stripe: Stripe.API) -> Self {
@@ -64,14 +66,14 @@
         static func pay(_ payout: Licensing.Payout, to account: Swift.String, over stripe: Stripe.API) async throws(Licensing.Payout.Failure) -> Swift.String {
             guard payout.amount > 0, let currency = Stripe.Currency(rawValue: payout.currency.uppercased()) else { throw .malformed }
             let transfer = Stripe.Transfer.Create(
-                amount: Swift.Int64(payout.amount),
+                amount: Swift.Int64(clamping: UInt(payout.amount)),
                 currency: currency,
                 destination: .init(account),
-                group: "payout-\(payout.period.from)-\(payout.period.until)",
+                group: "payout-\(payout.period.from.seconds)-\(payout.period.until.seconds)",
                 metadata: [
                     Self.creator: payout.creator,
-                    "from": "\(payout.period.from)",
-                    "until": "\(payout.period.until)",
+                    "from": "\(payout.period.from.seconds)",
+                    "until": "\(payout.period.until.seconds)",
                     "receipts": "\(Swift.Set(payout.shares.map(\.receipt)).count)",
                 ]
             )

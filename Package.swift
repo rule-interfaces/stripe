@@ -126,6 +126,7 @@ let package = Package(
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["Licensing"])),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["Licensing"])),
                 .product(name: "Time", package: "time", condition: .when(traits: ["Licensing"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Licensing"])),
             ]
         ),
         .target(

@@ -11,9 +11,12 @@
     import SQLite
     import Stripe
     import Testing
+    import Time
 
     @Suite struct `Licensing.Sale Tests` {
         static let secret = "whsec_invented"
+
+        static func at(_ seconds: Int64) -> Time.Instant { .init(secondsSinceUnixEpoch: seconds) }
 
         actor Letters {
             var sent: [Licensing.Grant] = []
@@ -44,9 +47,9 @@
             )
         }
 
-        static func delivery(_ body: String, at moment: Int = 1_800_000_000, signedWith secret: String = secret) -> Licensing.Checkout.Delivery {
+        static func delivery(_ body: String, at moment: Int64 = 1_800_000_000, signedWith secret: String = secret) -> Licensing.Checkout.Delivery {
             let bytes = Array(body.utf8)
-            return .init(body: bytes, signature: Stripe.Webhook.Signature(of: bytes, stamp: String(moment), secret: secret).description, moment: moment)
+            return .init(body: bytes, signature: Stripe.Webhook.Signature(of: bytes, stamp: String(moment), secret: secret).description, moment: Self.at(moment))
         }
 
         static func completed(_ id: String = "cs_test_a1B2c3D4e5F6g7H8", subscription: String? = "sub_1", status: String = "paid", sale: String = "licensing-grant") -> String {
@@ -87,7 +90,7 @@
                         term: .yearly,
                         amount: 605_000,
                         currency: "eur",
-                        since: 1_800_000_000,
+                        since: Self.at(1_800_000_000),
                         payment: grant.payment,
                         subscription: "sub_1",
                         test: true
@@ -124,10 +127,10 @@
             let sale = try await Self.sale(letters: letters)
             await #expect(throws: Licensing.Sale.Failure.forged) { try await sale.receive(Self.delivery(Self.completed(), signedWith: "whsec_other")) }
             await #expect(throws: Licensing.Sale.Failure.forged) {
-                try await sale.receive(.init(body: Array(Self.completed().utf8), signature: nil, moment: 1_800_000_000))
+                try await sale.receive(.init(body: Array(Self.completed().utf8), signature: nil, moment: Self.at(1_800_000_000)))
             }
             let late = Self.delivery(Self.completed())
-            await #expect(throws: Licensing.Sale.Failure.forged) { try await sale.receive(.init(body: late.body, signature: late.signature, moment: late.moment + 301)) }
+            await #expect(throws: Licensing.Sale.Failure.forged) { try await sale.receive(.init(body: late.body, signature: late.signature, moment: Self.at(late.moment.seconds + 301))) }
             #expect(try await sale.receive(Self.delivery(Self.completed(status: "unpaid"))) == .ignored)
             #expect(try await sale.receive(Self.delivery(Self.completed(sale: "another"))) == .ignored)
             #expect(try await sale.receive(Self.delivery(#"{"id":"evt_3","type":"invoice.paid","created":1800000000,"livemode":false,"data":{"object":{}}}"#)) == .ignored)
@@ -145,7 +148,7 @@
             let deleted = #"{"id":"evt_4","type":"customer.subscription.deleted","created":1800000000,"livemode":false,"data":{"object":{"id":"sub_1","metadata":{"sale":"licensing-grant"}}}}"#
             #expect(try await sale.receive(Self.delivery(deleted, at: 1_800_000_500)) == .ended(1))
             #expect(try await sale.receive(Self.delivery(deleted, at: 1_800_000_600)) == .ended(0))
-            #expect(try await sale.grants.grant(payment: "cs_test_a1B2c3D4e5F6g7H8")?.ended == 1_800_000_500)
+            #expect(try await sale.grants.grant(payment: "cs_test_a1B2c3D4e5F6g7H8")?.ended == Self.at(1_800_000_500))
             #expect(try await sale.grants.grant(payment: "cs_test_once0001")?.ended == nil)
         }
 
@@ -278,24 +281,24 @@
             #expect(try await sale.receive(Self.delivery(foreign)) == .ignored)
             _ = try await sale.receive(Self.delivery(Self.completed("cs_test_once0001", subscription: nil), at: 1_800_000_100))
 
-            let counted = try await sale.grants.receipts(from: 0, until: 2_000_000_000)
+            let counted = try await sale.grants.receipts(from: Self.at(0), until: Self.at(2_000_000_000))
             #expect(counted.map(\.receipt.id) == ["in_1", "cs_test_once0001"])
             #expect(counted.map(\.receipt.net) == [500_000, 605_000])
             #expect(counted.map(\.dependencies) == [["html", "json"], []])
 
             let pool = Licensing.Pool(percent: 50, packages: [.init(name: "html", weight: 3, creators: ["ada"]), .init(name: "json", creators: ["grace"])])
-            let lines = try await Licensing.Sale.statement(for: "ada", from: 0, until: 2_000_000_000, by: pool, mode: .test, in: sale)
+            let lines = try await Licensing.Sale.statement(for: "ada", from: Self.at(0), until: Self.at(2_000_000_000), by: pool, mode: .test, in: sale)
             #expect(lines == [.init(receipt: "in_1", currency: "eur", part: .init(package: "html", creator: "ada", amount: 187_500))])
-            #expect(try await Licensing.Sale.statement(for: "ada", from: 0, until: 2_000_000_000, by: pool, in: sale).isEmpty)
+            #expect(try await Licensing.Sale.statement(for: "ada", from: Self.at(0), until: Self.at(2_000_000_000), by: pool, in: sale).isEmpty)
 
             try await sale.grants.depends(payment: "cs_test_once0001", dependencies: ["html"])
             let spread = Licensing.Pool(percent: 50, packages: pool.packages, years: 5)
-            let year = 365 * 86_400
-            let first = try await Licensing.Sale.statement(for: "ada", from: 1_800_000_100, until: 1_800_000_100 + year, by: spread, mode: .test, in: sale)
+            let year: Int64 = 365 * 86_400
+            let first = try await Licensing.Sale.statement(for: "ada", from: Self.at(1_800_000_100), until: Self.at(1_800_000_100 + year), by: spread, mode: .test, in: sale)
             #expect(first.map(\.part.amount) == [60_500])
-            let third = try await Licensing.Sale.statement(for: "ada", from: 1_800_000_100 + 2 * year, until: 1_800_000_100 + 3 * year, by: spread, mode: .test, in: sale)
+            let third = try await Licensing.Sale.statement(for: "ada", from: Self.at(1_800_000_100 + 2 * year), until: Self.at(1_800_000_100 + 3 * year), by: spread, mode: .test, in: sale)
             #expect(third.map(\.part.amount) == [60_500])
-            let sixth = try await Licensing.Sale.statement(for: "ada", from: 1_800_000_100 + 5 * year, until: 1_800_000_100 + 6 * year, by: spread, mode: .test, in: sale)
+            let sixth = try await Licensing.Sale.statement(for: "ada", from: Self.at(1_800_000_100 + 5 * year), until: Self.at(1_800_000_100 + 6 * year), by: spread, mode: .test, in: sale)
             #expect(sixth.isEmpty)
         }
     }

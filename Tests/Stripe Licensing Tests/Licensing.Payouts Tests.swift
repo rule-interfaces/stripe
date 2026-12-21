@@ -7,6 +7,7 @@
     import Stripe
     import Stripe_Test_Support
     import Testing
+    import Time
 
     @Suite struct `Licensing.Payouts Tests` {
         static var payouts: Licensing.Payouts {
@@ -47,7 +48,7 @@
             #expect(try await sale.receive(`Licensing.Sale Tests`.delivery(invoice)) == .received(true))
 
             let pool = Licensing.Pool(percent: 50, packages: [.init(name: "html", weight: 3, creators: ["ada"]), .init(name: "json", creators: ["grace"])])
-            let january = try Licensing.Payout.Period.month(of: 1_800_000_000)
+            let january = try Licensing.Payout.Period.month(of: `Licensing.Sale Tests`.at(1_800_000_000))
             let owed = try await Licensing.Sale.payouts(for: "ada", in: january, by: pool, mode: .test, in: sale)
             #expect(owed.map(\.amount) == [187_500])
             #expect(owed.map(\.currency) == ["eur"])

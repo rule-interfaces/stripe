@@ -1,4 +1,5 @@
 #if Licensing
+    import Cardinal
     import Email
     import IETF_RFC_6531
     import Licensing
@@ -41,7 +42,7 @@
                     .init(
                         priceData: .init(
                             currency: currency,
-                            unitAmount: Swift.Int64(purchase.amount),
+                            unitAmount: Swift.Int64(clamping: UInt(purchase.amount)),
                             productData: .init(name: purchase.label, taxCode: taxCode),
                             recurring: yearly ? .init(interval: .year) : nil
                         ),

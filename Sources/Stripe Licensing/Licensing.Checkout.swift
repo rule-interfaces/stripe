@@ -7,6 +7,7 @@
     public import Licensing
     public import Stripe
     import Stripe_HTTP_Client
+    import Time
 
     extension Licensing.Checkout {
         public static func stripe(
@@ -84,7 +85,7 @@
         static func event(_ delivery: Delivery, secret: Swift.String, tolerance: Swift.Int) throws(Failure) -> Stripe.Event {
             do throws(Stripe.Webhook.Failure) {
                 try Stripe.Webhook.Signature(header: delivery.signature)
-                    .verify(delivery.body, secret: secret, at: Swift.Int64(delivery.moment), tolerance: Swift.Int64(tolerance))
+                    .verify(delivery.body, secret: secret, at: delivery.moment.seconds, tolerance: Swift.Int64(tolerance))
             } catch {
                 throw .forged
             }
