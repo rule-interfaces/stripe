@@ -103,7 +103,7 @@ extension Stripe.API.Test.Unit {
 }
 
 extension Stripe.API.Test.Integration {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the served fake answers a subscription by its id and refuses one it does not hold`() async throws {
         let held = Stripe.Subscription(id: "sub_1", status: .overdue)
         let stripe = Stripe.API(sending: Stripe.API.served(.holding([], subscriptions: [held])))
@@ -114,7 +114,7 @@ extension Stripe.API.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the root built over the served fake answers each call as the implementation does`() async throws {
         let stripe = Stripe.API(sending: Stripe.API.served(.holding([.invented(1), .invented(2)])))
 
@@ -125,7 +125,7 @@ extension Stripe.API.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a call sent through the answer equals the implementation called directly`() async {
         let stripe = Stripe.API.holding([.invented(1)])
         let sessions = Interface.Path<Stripe.API, Stripe.API>.root
@@ -137,7 +137,7 @@ extension Stripe.API.Test.Integration {
         #expect(await Stripe.API.Laws.answers(Stripe.Checkout.Sessions.List.self, .init(Stripe.Checkout.Session.Page(limit: 1)), at: sessions, as: stripe))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the walk over list reads every page`() async throws {
         let stripe = Stripe.API(sending: Stripe.API.served(.holding((1...5).map { Stripe.Checkout.Session.invented(Cardinal(UInt($0))) })))
         let limit = try #require(Operation.Walk.Limit(pages: 10, items: 100))
@@ -146,7 +146,7 @@ extension Stripe.API.Test.Integration {
         #expect(sessions == (1...5).map { Stripe.Checkout.Session.invented(Cardinal(UInt($0))) })
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the recording double of the root records each call as the root's call`() async throws {
         let recording = Interface.Recording<Stripe.API.Call>()
         let stripe = Stripe.API(answering: Interface.Recorded(Stripe.API.holding([.invented(1)]), in: recording))

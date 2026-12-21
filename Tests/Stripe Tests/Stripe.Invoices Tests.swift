@@ -143,7 +143,7 @@ extension Stripe.API.Test.Unit {
 }
 
 extension Stripe.API.Test.Integration {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the served fake finds prices by lookup key and pages through them`() async throws {
         let prices = [
             Stripe.Price(id: "price_1", product: .id("prod_1"), lookupKey: "seat_monthly"),
@@ -158,7 +158,7 @@ extension Stripe.API.Test.Integration {
         #expect(try await stripe.prices.list(.init(product: "prod_1", limit: 1, startingAfter: "price_1")).data == [prices[1]])
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the served fake lists, retrieves, previews and pays invoices`() async throws {
         let paid = Stripe.Invoice(id: "in_1", amountPaid: 3_600, currency: .init(.eur), subscription: .id("sub_1"), customer: .id("cus_1"), status: .paid, total: 3_600)
         let open = Stripe.Invoice(id: "in_2", amountPaid: 0, currency: .init(.eur), subscription: .id("sub_1"), customer: .id("cus_1"), status: .open, total: 3_600, amountDue: 3_600)

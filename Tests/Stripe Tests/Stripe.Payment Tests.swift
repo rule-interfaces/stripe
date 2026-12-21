@@ -136,7 +136,7 @@ extension Stripe.API.Test.Unit {
 }
 
 extension Stripe.API.Test.Integration {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the served fake attaches a card, lists the cards of a customer and refuses a method it does not hold`() async throws {
         let card = Stripe.Payment.Method.Card(brand: .visa, last4: "4242", expMonth: 8, expYear: 2_026)
         let methods = [
@@ -158,7 +158,7 @@ extension Stripe.API.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the served fake creates, retrieves and confirms a payment intent`() async throws {
         let held = Stripe.Payment.Intent(id: "pi_1", status: .needsConfirmation, amount: 500, currency: .init(.eur))
         let stripe = Stripe.API(sending: Stripe.API.served(.holding([], intents: [held])))

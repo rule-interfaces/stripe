@@ -31,7 +31,7 @@ extension Stripe.Webhook.Test.Integration {
         })
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a signed delivery printed by the webhook's router is answered by the served interface`() async throws {
         let events = Interface.Recording<Stripe.Event>()
         let signature = Stripe.Webhook.Signature(of: Array(Self.payload.utf8), stamp: "1765400000", secret: Self.secret)
@@ -43,7 +43,7 @@ extension Stripe.Webhook.Test.Integration {
         #expect(events.calls == [Stripe.Event(id: "evt_1", type: "checkout.session.completed", created: 1_765_400_000, livemode: false)])
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a delivery whose body was changed is refused and reaches no one`() async throws {
         let events = Interface.Recording<Stripe.Event>()
         let signature = Stripe.Webhook.Signature(of: Array(Self.payload.utf8), stamp: "1765400000", secret: Self.secret)

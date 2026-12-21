@@ -102,7 +102,7 @@ extension Stripe.API.Test.Unit {
 }
 
 extension Stripe.API.Test.Integration {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the served fake creates a subscription of held prices, changes its seats and cancels it`() async throws {
         let seat = Stripe.Price(id: "price_seat", currency: .init(.eur), unitAmount: 1_200, recurring: .init(interval: .month))
         let extra = Stripe.Price(id: "price_extra", currency: .init(.eur), unitAmount: 500, recurring: .init(interval: .month))

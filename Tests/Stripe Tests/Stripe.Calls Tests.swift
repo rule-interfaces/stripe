@@ -200,7 +200,7 @@ extension Stripe.API.Test.Unit {
         #expect(try Stripe.Checkout.Session.coder.parse(String(decoding: bytes, as: UTF8.self)) == second)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a refusal without Stripe's error keeps its status`() async throws {
         let stripe = Stripe.API(sending: { _ in HTTP.Router.Response(status: .serviceUnavailable) })
 
@@ -273,7 +273,7 @@ extension Stripe.API.Test.Integration {
         #expect(try Stripe.Webhook.Signature(header: "t=12,v1=abc") == .init(stamp: "12", codes: ["abc"]))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the served fake answers the new calls as the implementation does`() async throws {
         let refunds = [Stripe.Refund(id: "re_1", status: .succeeded, paymentIntent: .id("pi_1")), Stripe.Refund(id: "re_2")]
         let stripe = Stripe.API(sending: Stripe.API.served(.holding([.invented(1)], refunds: refunds, disputes: [.init(id: "dp_1")])))

@@ -76,7 +76,7 @@
             }
         }
 
-        @Test func `the page to subscribe is a Managed Payments session for the metered price, without a quantity, marked with the account`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `the page to subscribe is a Managed Payments session for the metered price, without a quantity, marked with the account`() async throws {
             let (metering, recording) = try await Self.metering()
             let page = try await metering.open(holder: "account-7", paid: "https://example.com/subscribed", left: "https://example.com/account")
             #expect(page == "https://checkout.stripe.com/c/pay/cs_test_1")
@@ -99,7 +99,7 @@
             await #expect(throws: Licensing.Metering.Failure.unavailable) { try await metering.open(holder: "account-8", paid: "no address", left: "") }
         }
 
-        @Test func `a start is acted on once however often it is reported, and an act that failed runs again`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a start is acted on once however often it is reported, and an act that failed runs again`() async throws {
             let acts = Acts()
             let (metering, _) = try await Self.metering(acts: acts)
             #expect(try await metering.running(holder: "account-7") == nil)
@@ -114,7 +114,7 @@
             #expect(try await metering.running(holder: "account-8") == nil)
         }
 
-        @Test func `an end is acted on once, the account has no running subscription after it, and a late start starts nothing`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `an end is acted on once, the account has no running subscription after it, and a late start starts nothing`() async throws {
             let acts = Acts()
             let (metering, _) = try await Self.metering(acts: acts)
             _ = try await metering.receive(Self.delivery(Self.completed()))
@@ -140,7 +140,7 @@
             #expect(try await metering.open(holder: "account-7", paid: "https://example.com/a", left: "https://example.com/b").hasPrefix("https://"))
         }
 
-        @Test func `a report that is forged, unpaid or another sale's changes nothing`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a report that is forged, unpaid or another sale's changes nothing`() async throws {
             let acts = Acts()
             let (metering, _) = try await Self.metering(acts: acts)
             let forged = Self.delivery(Self.completed())
@@ -155,7 +155,7 @@
             #expect(try await metering.running(holder: "account-7") == nil)
         }
 
-        @Test func `the units of an account over a day reach Stripe once, with the first units reported`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `the units of an account over a day reach Stripe once, with the first units reported`() async throws {
             let (metering, recording) = try await Self.metering()
             let usage = Licensing.Usage(holder: "account-7", day: Self.day, units: 42)
             await #expect(throws: Licensing.Metering.Failure.unsubscribed) { try await metering.report(usage, at: Self.at(1_800_090_000)) }
@@ -176,7 +176,7 @@
             #expect(Self.events(recording).count == 1)
         }
 
-        @Test func `a day Stripe did not take is sent again under the same identifier, with the units first reported`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a day Stripe did not take is sent again under the same identifier, with the units first reported`() async throws {
             let down = Stripe.API(sending: { _ in HTTP.Router.Response(status: .serviceUnavailable) })
             var stripe = Stripe.API.holding([])
             stripe.billing.meter = down.billing.meter
@@ -204,7 +204,7 @@
             #expect(events.map(\.payload["value"]) == ["42", "42"])
         }
 
-        @Test func `the customer of an account's newest subscription reaches the portal`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `the customer of an account's newest subscription reaches the portal`() async throws {
             let (metering, recording) = try await Self.metering()
             await #expect(throws: Licensing.Metering.Failure.unsubscribed) { try await metering.manage(holder: "account-7", back: "https://example.com/account") }
             _ = try await metering.receive(Self.delivery(Self.completed()))

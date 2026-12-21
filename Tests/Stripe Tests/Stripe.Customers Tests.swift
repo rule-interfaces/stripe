@@ -116,7 +116,7 @@ extension Stripe.API.Test.Unit {
         #expect(second == Stripe.Coupon(id: "GIFT10", name: "Gift", duration: .once, amountOff: 1_000, currency: .init(.eur), valid: false))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the served fake keeps no change but answers a customer, a coupon and a refusal`() async throws {
         let customer = try Stripe.Customer(id: "cus_1", email: Email.Address("a@example.com"), balance: 100, metadata: ["a": "1"])
         let coupon = Stripe.Coupon(id: "SUMMER25", duration: .once, percentOff: 25, valid: true)

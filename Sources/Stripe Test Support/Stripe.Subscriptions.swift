@@ -2,7 +2,8 @@ public import Stripe
 
 extension Stripe.Subscriptions {
     public static func holding(_ subscriptions: [Stripe.Subscription], prices: [Stripe.Price] = []) -> Self {
-        Self(
+        let priced = Dictionary(prices.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return Self(
             update: { input throws(Stripe.Failure) in
                 guard var subscription = subscriptions.first(where: { $0.id == input.id }) else {
                     throw .refused(Stripe.Error.missing(input.id.description, kind: "subscription"), .notFound)
@@ -18,9 +19,9 @@ extension Stripe.Subscriptions {
                             continue
                         }
                         if let quantity = change.quantity { items[index].quantity = quantity }
-                        if let price = change.price { items[index].price = prices.first { $0.id == price } ?? Stripe.Price(id: price) }
+                        if let price = change.price { items[index].price = priced[price] ?? Stripe.Price(id: price) }
                     } else if let price = change.price {
-                        guard let held = prices.first(where: { $0.id == price }) else {
+                        guard let held = priced[price] else {
                             throw .refused(Stripe.Error.missing(price.description, kind: "price"), .badRequest)
                         }
                         items.append(Stripe.Subscription.Item(id: .init("si_test_\(items.count + 1)"), price: held, quantity: change.quantity ?? 1))
@@ -38,7 +39,7 @@ extension Stripe.Subscriptions {
                 let create = input.subscription
                 var items: [Stripe.Subscription.Item] = []
                 for (index, item) in create.items.enumerated() {
-                    guard let price = prices.first(where: { $0.id == item.price }) else {
+                    guard let price = priced[item.price] else {
                         throw .refused(Stripe.Error.missing(item.price.description, kind: "price"), .badRequest)
                     }
                     items.append(Stripe.Subscription.Item(id: .init("si_test_\(index + 1)"), price: price, quantity: item.quantity ?? 1))

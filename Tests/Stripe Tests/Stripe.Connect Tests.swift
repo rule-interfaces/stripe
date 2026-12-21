@@ -86,7 +86,7 @@ extension Stripe.API.Test.Unit {
 }
 
 extension Stripe.API.Test.Integration {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the served fake opens an account, links it, and transfers only to an account that can be paid`() async throws {
         let ready = Stripe.Account(id: "acct_ready", payable: true)
         let stripe = Stripe.API(sending: Stripe.API.served(.holding([], accounts: [ready, Stripe.Account(id: "acct_new", payable: false)])))

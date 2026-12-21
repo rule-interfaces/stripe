@@ -18,7 +18,7 @@
             }
         }
 
-        @Test func `a creator's account is opened, onboarded on Stripe's page, and ready once it can be paid`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a creator's account is opened, onboarded on Stripe's page, and ready once it can be paid`() async throws {
             let payouts = try Self.payouts
             #expect(try await payouts.open(creator: "ada", email: "ada@example.com") == "acct_test_creator-ada")
             #expect(
@@ -33,7 +33,7 @@
             await #expect(throws: Licensing.Payout.Failure.unavailable(404)) { try await payouts.ready(account: "acct_none") }
         }
 
-        @Test func `a month's share is paid once the account is ready, as one transfer per currency under the payout's key`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a month's share is paid once the account is ready, as one transfer per currency under the payout's key`() async throws {
             let sale = try await `Licensing.Sale Tests`.sale(letters: .init())
             guard case .granted(let yearly) = try await sale.receive(`Licensing.Sale Tests`.delivery(`Licensing.Sale Tests`.completed())) else {
                 Issue.record("no licence")

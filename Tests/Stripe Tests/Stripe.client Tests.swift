@@ -21,7 +21,7 @@
     }
 
     extension Stripe.Version.Test.Integration {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `the client sends each call to Stripe's origin with the bearer key and the version`() async throws {
             let asked = Mutex<[HTTP.Router.Request]>([])
             let fake = Stripe.API.served(.holding([.invented(1)]))

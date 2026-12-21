@@ -59,7 +59,7 @@
             """
         }
 
-        @Test func `a confirmed payment gives one licence and one letter, however often it is reported`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a confirmed payment gives one licence and one letter, however often it is reported`() async throws {
             let letters = Letters()
             let sale = try await Self.sale(letters: letters)
             let first = try await sale.receive(Self.delivery(Self.completed()))
@@ -96,7 +96,7 @@
             )
         }
 
-        @Test func `a letter that failed goes out when the payment is reported again`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a letter that failed goes out when the payment is reported again`() async throws {
             let letters = Letters()
             let sale = try await Self.sale(letters: letters)
             await letters.fail(true)
@@ -110,7 +110,7 @@
             #expect(await letters.sent.count == 1)
         }
 
-        @Test func `a session with nothing to pay is granted`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a session with nothing to pay is granted`() async throws {
             let letters = Letters()
             let sale = try await Self.sale(letters: letters)
             guard case .granted = try await sale.receive(Self.delivery(Self.completed(status: "no_payment_required"))) else {
@@ -119,7 +119,7 @@
             }
         }
 
-        @Test func `a report that is not signed, is stale, is unpaid or is another sale's gives nothing`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a report that is not signed, is stale, is unpaid or is another sale's gives nothing`() async throws {
             let letters = Letters()
             let sale = try await Self.sale(letters: letters)
             await #expect(throws: Licensing.Sale.Failure.forged) { try await sale.receive(Self.delivery(Self.completed(), signedWith: "whsec_other")) }
@@ -136,7 +136,7 @@
             #expect(try await sale.grants.grant(payment: "cs_test_a1B2c3D4e5F6g7H8") == nil)
         }
 
-        @Test func `a renewal that ends ends its licence, and a licence paid once has none`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a renewal that ends ends its licence, and a licence paid once has none`() async throws {
             let letters = Letters()
             let sale = try await Self.sale(letters: letters)
             _ = try await sale.receive(Self.delivery(Self.completed()))
@@ -149,7 +149,7 @@
             #expect(try await sale.grants.grant(payment: "cs_test_once0001")?.ended == nil)
         }
 
-        @Test func `the payment page is asked of Stripe with the purchase's own price`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `the payment page is asked of Stripe with the purchase's own price`() async throws {
             actor Asked {
                 var body = ""
                 var authorization: String?
@@ -191,7 +191,7 @@
             await #expect(throws: Licensing.Checkout.Failure.unavailable(503)) { try await failing.checkout.open(purchase: purchase) }
         }
 
-        @Test func `a purchase by an account gives that account the licence, and its customer reaches the portal`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a purchase by an account gives that account the licence, and its customer reaches the portal`() async throws {
             actor Asked {
                 var bodies: [String: String] = [:]
                 func note(_ request: IETF.RFC.`9110`.Message.Request<[Byte]>) {
@@ -258,7 +258,7 @@
             #expect(managed.contains("customer=cus_1&return_url=https%3A%2F%2Frule.codes%2Faccount"))
         }
 
-        @Test func `money received is noted once, for a renewal and for a licence paid once, and a statement divides it`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `money received is noted once, for a renewal and for a licence paid once, and a statement divides it`() async throws {
             let sale = try await Self.sale(letters: Letters())
             guard case .granted(let yearly) = try await sale.receive(Self.delivery(Self.completed())) else {
                 Issue.record("no licence")
