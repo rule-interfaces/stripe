@@ -19,7 +19,7 @@
             billingAddress: Stripe.Checkout.Session.Create.Collection,
             managedPayments: Stripe.Checkout.Session.Create.Toggle,
             version: Stripe.Version = "2025-03-31.basil",
-            tolerance: Swift.Int = 300
+            tolerance: Swift.Duration = .seconds(300)
         ) -> Self {
             let stripe = Self.api(key: key, version: version, over: client)
             return Self(
@@ -82,10 +82,10 @@
             return try Self.page(portal.url)
         }
 
-        static func event(_ delivery: Delivery, secret: Swift.String, tolerance: Swift.Int) throws(Failure) -> Stripe.Event {
+        static func event(_ delivery: Delivery, secret: Swift.String, tolerance: Swift.Duration) throws(Failure) -> Stripe.Event {
             do throws(Stripe.Webhook.Failure) {
                 try Stripe.Webhook.Signature(header: delivery.signature)
-                    .verify(delivery.body, secret: secret, at: delivery.moment.seconds, tolerance: Swift.Int64(tolerance))
+                    .verify(delivery.body, secret: secret, at: delivery.moment.seconds, tolerance: tolerance.components.seconds)
             } catch {
                 throw .forged
             }

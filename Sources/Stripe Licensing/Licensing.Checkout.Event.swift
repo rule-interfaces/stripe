@@ -6,7 +6,7 @@
     import Stripe
 
     extension Licensing.Checkout.Event {
-        init(_ delivery: Licensing.Checkout.Delivery, secret: Swift.String, tolerance: Swift.Int, company: Swift.String) throws(Licensing.Checkout.Failure) {
+        init(_ delivery: Licensing.Checkout.Delivery, secret: Swift.String, tolerance: Swift.Duration, company: Swift.String) throws(Licensing.Checkout.Failure) {
             let event = try Licensing.Checkout.event(delivery, secret: secret, tolerance: tolerance)
             let object = event.data.object.json
             switch event.kind {

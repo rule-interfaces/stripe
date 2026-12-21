@@ -5,7 +5,7 @@
     import Time
 
     extension Licensing.Meter.Event {
-        init(_ delivery: Licensing.Checkout.Delivery, secret: Swift.String, tolerance: Swift.Int) throws(Licensing.Checkout.Failure) {
+        init(_ delivery: Licensing.Checkout.Delivery, secret: Swift.String, tolerance: Swift.Duration) throws(Licensing.Checkout.Failure) {
             let event = try Licensing.Checkout.event(delivery, secret: secret, tolerance: tolerance)
             let moment = delivery.moment
             guard Swift.String(event.data.object.json["metadata"]["sale"] as JSON?) == Licensing.Meter.sale else {

@@ -66,7 +66,7 @@
             return Self.stripe(stripe, secret: secret, billingAddress: billingAddress, managedPayments: managedPayments)
         }
 
-        static let tolerance = 300
+        static let tolerance = Swift.Duration.seconds(300)
 
         static let sale = "licensing-meter"
 
