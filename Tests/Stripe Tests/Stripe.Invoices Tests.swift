@@ -43,7 +43,7 @@ extension Stripe.API.Test.Unit {
                             product: .id("prod_1"),
                             lookupKey: "seat_monthly",
                             nickname: "Seat",
-                            recurring: .init(interval: .month, intervalCount: 1)
+                            recurring: .init(interval: .month, count: 1)
                         )
                     ],
                     hasMore: false
@@ -126,10 +126,10 @@ extension Stripe.API.Test.Unit {
         #expect(invoice.number == "ABC-0001")
         #expect(invoice.status == .open)
         #expect(invoice.total == 3_600)
-        #expect(invoice.amountDue == 3_600)
+        #expect(invoice.due == 3_600)
         #expect(invoice.created == 1_743_465_600)
-        #expect(invoice.periodStart == 1_743_465_600)
-        #expect(invoice.periodEnd == 1_743_465_600)
+        #expect(invoice.start == 1_743_465_600)
+        #expect(invoice.end == 1_743_465_600)
         #expect(invoice.customer?.id == "cus_1")
         #expect(invoice.page?.value == "https://invoice.stripe.com/i/acct_1/test_1")
         #expect(invoice.pdf?.value == "https://pay.stripe.com/invoice/acct_1/test_1/pdf")
@@ -160,8 +160,8 @@ extension Stripe.API.Test.Integration {
 
     @Test(.timeLimit(.minutes(1)))
     func `the served fake lists, retrieves, previews and pays invoices`() async throws {
-        let paid = Stripe.Invoice(id: "in_1", amountPaid: 3_600, currency: .init(.eur), subscription: .id("sub_1"), customer: .id("cus_1"), status: .paid, total: 3_600)
-        let open = Stripe.Invoice(id: "in_2", amountPaid: 0, currency: .init(.eur), subscription: .id("sub_1"), customer: .id("cus_1"), status: .open, total: 3_600, amountDue: 3_600)
+        let paid = Stripe.Invoice(id: "in_1", paid: 3_600, currency: .init(.eur), subscription: .id("sub_1"), customer: .id("cus_1"), status: .paid, total: 3_600)
+        let open = Stripe.Invoice(id: "in_2", paid: 0, currency: .init(.eur), subscription: .id("sub_1"), customer: .id("cus_1"), status: .open, total: 3_600, due: 3_600)
         let stripe = Stripe.API(sending: Stripe.API.served(.holding([], invoices: [paid, open])))
 
         #expect(try await stripe.invoices.list(.init(subscription: "sub_1")).data == [paid, open])
@@ -170,7 +170,7 @@ extension Stripe.API.Test.Integration {
         #expect(try await stripe.invoices.preview(.init(subscription: "sub_1")) == open)
         let settled = try await stripe.invoices.pay(id: "in_2", .init(paymentMethod: "pm_2"))
         #expect(settled.status == .paid)
-        #expect(settled.amountPaid == 3_600)
+        #expect(settled.paid == 3_600)
         await #expect(throws: Stripe.Failure.self) { try await stripe.invoices.pay(id: "in_1", .init()) }
         await #expect(throws: Stripe.Failure.refused(.missing("in_9", kind: "invoice"), .notFound)) {
             try await stripe.invoices.retrieve(id: "in_9", expand: [])

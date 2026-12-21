@@ -7,8 +7,8 @@ extension Stripe.Payment.Intents {
                 guard var intent = intents.first(where: { $0.id == input.id }) else {
                     throw .refused(Stripe.Error.missing(input.id.description, kind: "payment intent"), .notFound)
                 }
-                if let method = input.confirm.paymentMethod { intent.paymentMethod = .id(method) }
-                guard intent.paymentMethod != nil else {
+                if let method = input.confirm.method { intent.method = .id(method) }
+                guard intent.method != nil else {
                     throw .refused(
                         Stripe.Error(type: "invalid_request_error", message: "payment_method", param: "payment_method"),
                         .badRequest
@@ -25,14 +25,14 @@ extension Stripe.Payment.Intents {
                 let id = "pi_test_" + (input.key?.description ?? "1")
                 return Stripe.Payment.Intent(
                     id: Stripe.Identifier(id),
-                    status: intent.confirm == true && intent.paymentMethod != nil ? .succeeded : .needsMethod,
+                    status: intent.confirm == true && intent.method != nil ? .succeeded : .needsMethod,
                     clientSecret: id + "_secret_test",
                     amount: intent.amount,
                     currency: intent.currency,
                     customer: intent.customer.map { .id($0) },
                     description: intent.description,
                     metadata: intent.metadata,
-                    paymentMethod: intent.paymentMethod.map { .id($0) },
+                    method: intent.method.map { .id($0) },
                     receiptEmail: intent.receiptEmail,
                     statementDescriptorSuffix: intent.statementDescriptorSuffix,
                     created: 1_765_400_000,

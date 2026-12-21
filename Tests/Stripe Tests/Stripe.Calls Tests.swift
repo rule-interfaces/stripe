@@ -251,8 +251,8 @@ extension Stripe.API.Test.Unit {
         let invoice = try event.object(Stripe.Invoice.self)
 
         #expect(event.kind == .paid)
-        #expect(invoice.amountPaid == 12_100)
-        #expect(invoice.totalExcludingTax == 10_000)
+        #expect(invoice.paid == 12_100)
+        #expect(invoice.net == 10_000)
         #expect(invoice.parent?.subscriptionDetails?.subscription?.id == "sub_1")
         #expect(invoice.parent?.subscriptionDetails?.metadata == ["sale": "grant"])
         #expect(Stripe.Event(id: "evt_2", type: "other", created: 1, livemode: .test).kind == nil)

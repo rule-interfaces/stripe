@@ -112,14 +112,14 @@ extension Stripe.API.Test.Unit {
         let first = try Stripe.Coupon.coder.parse(percent)
         let second = try Stripe.Coupon.coder.parse(amount)
 
-        #expect(first == Stripe.Coupon(id: "Z4OV52SU", duration: .repeating, durationInMonths: 3, percentOff: 25.5, valid: true))
-        #expect(second == Stripe.Coupon(id: "GIFT10", name: "Gift", duration: .once, amountOff: 1_000, currency: .init(.eur), valid: false))
+        #expect(first == Stripe.Coupon(id: "Z4OV52SU", duration: .repeating, months: 3, percent: 25.5, valid: true))
+        #expect(second == Stripe.Coupon(id: "GIFT10", name: "Gift", duration: .once, amount: 1_000, currency: .init(.eur), valid: false))
     }
 
     @Test(.timeLimit(.minutes(1)))
     func `the served fake keeps no change but answers a customer, a coupon and a refusal`() async throws {
         let customer = try Stripe.Customer(id: "cus_1", email: Email.Address("a@example.com"), balance: 100, metadata: ["a": "1"])
-        let coupon = Stripe.Coupon(id: "SUMMER25", duration: .once, percentOff: 25, valid: true)
+        let coupon = Stripe.Coupon(id: "SUMMER25", duration: .once, percent: 25, valid: true)
         let stripe = Stripe.API(sending: Stripe.API.served(.holding([], customers: [customer], coupons: [coupon])))
 
         #expect(try await stripe.customers.retrieve(id: "cus_1") == customer)

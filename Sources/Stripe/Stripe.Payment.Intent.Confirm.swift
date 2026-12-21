@@ -1,3 +1,4 @@
+import Coder_Macros
 public import Form
 public import Form_Macros
 public import JSON
@@ -7,10 +8,11 @@ extension Stripe.Payment.Intent {
     @Form(keys: .snake)
     @Coded(keys: .snake, nulls: .omitted)
     @frozen public struct Confirm: Form.Coded, JSON.Coded, Hashable, Sendable {
-        public var paymentMethod: Stripe.Identifier<Stripe.Payment.Method>?
+        @Named("payment_method")
+        public var method: Stripe.Identifier<Stripe.Payment.Method>?
 
-        public init(paymentMethod: Stripe.Identifier<Stripe.Payment.Method>? = nil) {
-            self.paymentMethod = paymentMethod
+        public init(method: Stripe.Identifier<Stripe.Payment.Method>? = nil) {
+            self.method = method
         }
     }
 }

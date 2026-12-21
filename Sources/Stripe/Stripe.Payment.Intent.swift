@@ -1,3 +1,4 @@
+import Coder_Macros
 public import Email
 import Email_JSON
 public import JSON
@@ -15,7 +16,8 @@ extension Stripe.Payment {
         public var customer: Stripe.Expandable<Stripe.Customer>?
         public var description: String?
         public var metadata: [String: String]?
-        public var paymentMethod: Stripe.Expandable<Stripe.Payment.Method>?
+        @Named("payment_method")
+        public var method: Stripe.Expandable<Stripe.Payment.Method>?
         public var receiptEmail: Email.Address?
         public var statementDescriptorSuffix: String?
         public var created: Int64?
@@ -31,7 +33,7 @@ extension Stripe.Payment {
             customer: Stripe.Expandable<Stripe.Customer>? = nil,
             description: String? = nil,
             metadata: [String: String]? = nil,
-            paymentMethod: Stripe.Expandable<Stripe.Payment.Method>? = nil,
+            method: Stripe.Expandable<Stripe.Payment.Method>? = nil,
             receiptEmail: Email.Address? = nil,
             statementDescriptorSuffix: String? = nil,
             created: Int64? = nil,
@@ -46,7 +48,7 @@ extension Stripe.Payment {
             self.customer = customer
             self.description = description
             self.metadata = metadata
-            self.paymentMethod = paymentMethod
+            self.method = method
             self.receiptEmail = receiptEmail
             self.statementDescriptorSuffix = statementDescriptorSuffix
             self.created = created

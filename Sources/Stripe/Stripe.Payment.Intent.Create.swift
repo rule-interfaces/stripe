@@ -17,7 +17,8 @@ extension Stripe.Payment.Intent {
         public var description: String?
         public var metadata: [String: String]
         public var receiptEmail: Email.Address?
-        public var paymentMethod: Stripe.Identifier<Stripe.Payment.Method>?
+        @Named("payment_method")
+        public var method: Stripe.Identifier<Stripe.Payment.Method>?
         public var statementDescriptorSuffix: String?
         public var confirm: Bool?
 
@@ -28,7 +29,7 @@ extension Stripe.Payment.Intent {
             description: String? = nil,
             metadata: [String: String] = [:],
             receiptEmail: Email.Address? = nil,
-            paymentMethod: Stripe.Identifier<Stripe.Payment.Method>? = nil,
+            method: Stripe.Identifier<Stripe.Payment.Method>? = nil,
             statementDescriptorSuffix: String? = nil,
             confirm: Bool? = nil
         ) {
@@ -38,7 +39,7 @@ extension Stripe.Payment.Intent {
             self.description = description
             self.metadata = metadata
             self.receiptEmail = receiptEmail
-            self.paymentMethod = paymentMethod
+            self.method = method
             self.statementDescriptorSuffix = statementDescriptorSuffix
             self.confirm = confirm
         }

@@ -44,7 +44,7 @@ extension Stripe.Invoices {
                     throw .refused(Stripe.Error(type: "invalid_request_error", code: "invoice_not_open", message: "Invoice is not open"), .badRequest)
                 }
                 invoice.status = .paid
-                invoice.amountPaid = invoice.amountDue ?? invoice.total ?? invoice.amountPaid
+                invoice.paid = invoice.due ?? invoice.total ?? invoice.paid
                 return invoice
             }
         )

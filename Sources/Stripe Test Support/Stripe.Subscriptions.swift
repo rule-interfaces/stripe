@@ -28,7 +28,7 @@ extension Stripe.Subscriptions {
                     }
                 }
                 subscription.items = .init(data: items)
-                if let cancel = input.update.cancelAtPeriodEnd { subscription.cancelAtPeriodEnd = cancel }
+                if let cancel = input.update.willCancel { subscription.willCancel = cancel }
                 if let metadata = input.update.metadata { subscription.metadata = metadata }
                 if !input.update.discounts.isEmpty {
                     subscription.discounts = input.update.discounts.compactMap(\.discount).map { .id($0) }
@@ -51,7 +51,7 @@ extension Stripe.Subscriptions {
                 let waits = create.payment == .wait
                 let invoice = Stripe.Invoice(
                     id: .init("in_test_" + (input.key?.description ?? "1")),
-                    amountPaid: 0,
+                    paid: 0,
                     currency: items[0].price?.currency ?? .init(.eur),
                     status: .open,
                     confirmationSecret: create.expand.contains(.confirmation) ? .init(clientSecret: "pi_test_secret_test", type: "payment_intent") : nil
@@ -62,7 +62,7 @@ extension Stripe.Subscriptions {
                     status: waits ? .incomplete : .active,
                     customer: .id(create.customer),
                     items: .init(data: items),
-                    cancelAtPeriodEnd: false,
+                    willCancel: false,
                     discounts: create.discounts.compactMap(\.discount).map { .id($0) },
                     created: 1_765_400_000,
                     latestInvoice: create.expand.isEmpty ? .id(invoice.id) : .object(invoice)

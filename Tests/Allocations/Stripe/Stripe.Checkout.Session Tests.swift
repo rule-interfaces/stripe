@@ -109,9 +109,9 @@
         }
 
         @Test
-        func `Stripe.Invoice.init(id:amountPaid:currency:totalExcludingTax:subscription:parent:details:) keeps the invoice`() {
-            Self.record("Stripe.Invoice.init(id:amountPaid:currency:totalExcludingTax:subscription:parent:details:)", expected: 0) {
-                Benchmark.consume(Stripe.Invoice(id: "in_1", amountPaid: 12_100, currency: Self.euro, subscription: .id("sub_1")))
+        func `Stripe.Invoice.init(id:paid:currency:net:subscription:parent:details:) keeps the invoice`() {
+            Self.record("Stripe.Invoice.init(id:paid:currency:net:subscription:parent:details:)", expected: 0) {
+                Benchmark.consume(Stripe.Invoice(id: "in_1", paid: 12_100, currency: Self.euro, subscription: .id("sub_1")))
             }
         }
     }

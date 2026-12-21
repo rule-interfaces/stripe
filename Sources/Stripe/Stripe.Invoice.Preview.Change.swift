@@ -14,18 +14,19 @@ extension Stripe.Invoice.Preview {
         public var proration: Stripe.Subscription.Proration?
         @Named("proration_date")
         public var date: Int64?
-        public var cancelAtPeriodEnd: Bool?
+        @Named("cancel_at_period_end")
+        public var willCancel: Bool?
 
         public init(
             items: [Stripe.Subscription.Update.Item] = [],
             proration: Stripe.Subscription.Proration? = nil,
             date: Int64? = nil,
-            cancelAtPeriodEnd: Bool? = nil
+            willCancel: Bool? = nil
         ) {
             self.items = items
             self.proration = proration
             self.date = date
-            self.cancelAtPeriodEnd = cancelAtPeriodEnd
+            self.willCancel = willCancel
         }
     }
 }

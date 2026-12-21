@@ -8,29 +8,32 @@ extension Stripe {
         public var id: Stripe.Identifier<Coupon>
         public var name: String?
         public var duration: Duration
-        public var durationInMonths: Int64?
-        public var amountOff: Int64?
+        @Named("duration_in_months")
+        public var months: Int64?
+        @Named("amount_off")
+        public var amount: Int64?
         public var currency: Stripe.Currency?
-        public var percentOff: Double?
+        @Named("percent_off")
+        public var percent: Double?
         public var valid: Bool
 
         public init(
             id: Stripe.Identifier<Coupon>,
             name: String? = nil,
             duration: Duration,
-            durationInMonths: Int64? = nil,
-            amountOff: Int64? = nil,
+            months: Int64? = nil,
+            amount: Int64? = nil,
             currency: Stripe.Currency? = nil,
-            percentOff: Double? = nil,
+            percent: Double? = nil,
             valid: Bool
         ) {
             self.id = id
             self.name = name
             self.duration = duration
-            self.durationInMonths = durationInMonths
-            self.amountOff = amountOff
+            self.months = months
+            self.amount = amount
             self.currency = currency
-            self.percentOff = percentOff
+            self.percent = percent
             self.valid = valid
         }
     }

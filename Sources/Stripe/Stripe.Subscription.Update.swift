@@ -14,7 +14,8 @@ extension Stripe.Subscription {
         public var proration: Stripe.Subscription.Proration?
         @Named("payment_behavior")
         public var payment: Stripe.Subscription.Payment?
-        public var cancelAtPeriodEnd: Bool?
+        @Named("cancel_at_period_end")
+        public var willCancel: Bool?
         @Absent([])
         public var discounts: [Stripe.Discount.Grant]
         public var defaultPaymentMethod: Stripe.Identifier<Stripe.Payment.Method>?
@@ -26,7 +27,7 @@ extension Stripe.Subscription {
             items: [Item] = [],
             proration: Stripe.Subscription.Proration? = nil,
             payment: Stripe.Subscription.Payment? = nil,
-            cancelAtPeriodEnd: Bool? = nil,
+            willCancel: Bool? = nil,
             discounts: [Stripe.Discount.Grant] = [],
             defaultPaymentMethod: Stripe.Identifier<Stripe.Payment.Method>? = nil,
             metadata: [String: String]? = nil,
@@ -35,7 +36,7 @@ extension Stripe.Subscription {
             self.items = items
             self.proration = proration
             self.payment = payment
-            self.cancelAtPeriodEnd = cancelAtPeriodEnd
+            self.willCancel = willCancel
             self.discounts = discounts
             self.defaultPaymentMethod = defaultPaymentMethod
             self.metadata = metadata

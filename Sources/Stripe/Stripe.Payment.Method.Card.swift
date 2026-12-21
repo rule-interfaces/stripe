@@ -1,3 +1,4 @@
+import Coder_Macros
 public import JSON
 public import JSON_Macros
 
@@ -6,14 +7,16 @@ extension Stripe.Payment.Method {
     @frozen public struct Card: JSON.Coded, Hashable, Sendable {
         public var brand: Brand
         public var last4: String
-        public var expMonth: Int64
-        public var expYear: Int64
+        @Named("exp_month")
+        public var month: Int64
+        @Named("exp_year")
+        public var year: Int64
 
-        public init(brand: Brand, last4: String, expMonth: Int64, expYear: Int64) {
+        public init(brand: Brand, last4: String, month: Int64, year: Int64) {
             self.brand = brand
             self.last4 = last4
-            self.expMonth = expMonth
-            self.expYear = expYear
+            self.month = month
+            self.year = year
         }
     }
 }

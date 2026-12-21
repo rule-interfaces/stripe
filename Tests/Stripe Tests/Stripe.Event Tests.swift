@@ -16,7 +16,7 @@ extension Stripe.API.Test.Unit {
 
         #expect(event.kind == .declined)
         #expect(invoice.status == .open)
-        #expect(invoice.amountDue == 3_600)
+        #expect(invoice.due == 3_600)
         #expect(invoice.parent?.subscriptionDetails?.subscription?.id == "sub_1")
     }
 
@@ -32,7 +32,7 @@ extension Stripe.API.Test.Unit {
 
         #expect(event.kind == .settled)
         #expect(invoice.status == .paid)
-        #expect(invoice.amountPaid == 3_600)
+        #expect(invoice.paid == 3_600)
         #expect(invoice.number == "ABC-0001")
     }
 
@@ -66,7 +66,7 @@ extension Stripe.API.Test.Unit {
 
         #expect(event.kind == .refused)
         #expect(intent.status == .needsMethod)
-        #expect(intent.paymentMethod == nil)
+        #expect(intent.method == nil)
     }
 
     @Test

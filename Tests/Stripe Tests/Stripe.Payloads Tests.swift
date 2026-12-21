@@ -84,11 +84,11 @@ extension Stripe.API.Test.Unit {
         let first = try Stripe.Invoice.coder.parse(basil)
         #expect(first.parent?.subscriptionDetails?.subscription?.id == "sub_1")
         #expect(first.parent?.subscriptionDetails?.metadata == ["sale": "a"])
-        #expect(first.totalExcludingTax == 500_000)
+        #expect(first.net == 500_000)
         let second = try Stripe.Invoice.coder.parse(acacia)
         #expect(second.subscription?.id == "sub_2")
         #expect(second.details?.metadata == nil)
-        #expect(second.totalExcludingTax == nil)
+        #expect(second.net == nil)
         #expect(try Stripe.Invoice.coder.parse(alone).parent == nil)
     }
 

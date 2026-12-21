@@ -95,8 +95,8 @@
             self = .received(
                 id: invoice.id.description,
                 subscription: subscription.id.description,
-                amount: Cardinal(UInt(clamping: invoice.amountPaid)),
-                tax: Cardinal(UInt(clamping: invoice.amountPaid - (invoice.totalExcludingTax ?? invoice.amountPaid))),
+                amount: Cardinal(UInt(clamping: invoice.paid)),
+                tax: Cardinal(UInt(clamping: invoice.paid - (invoice.net ?? invoice.paid))),
                 currency: invoice.currency.rawValue,
                 test: event.livemode == .test
             )

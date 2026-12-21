@@ -10,7 +10,8 @@ extension Stripe {
         public var status: Status?
         public var customer: Stripe.Expandable<Stripe.Customer>?
         public var items: Items?
-        public var cancelAtPeriodEnd: Bool?
+        @Named("cancel_at_period_end")
+        public var willCancel: Bool?
         public var discounts: [Stripe.Expandable<Stripe.Discount>]?
         public var created: Int64?
         public var latestInvoice: Stripe.Expandable<Stripe.Invoice>?
@@ -21,7 +22,7 @@ extension Stripe {
             status: Status? = nil,
             customer: Stripe.Expandable<Stripe.Customer>? = nil,
             items: Items? = nil,
-            cancelAtPeriodEnd: Bool? = nil,
+            willCancel: Bool? = nil,
             discounts: [Stripe.Expandable<Stripe.Discount>]? = nil,
             created: Int64? = nil,
             latestInvoice: Stripe.Expandable<Stripe.Invoice>? = nil
@@ -31,7 +32,7 @@ extension Stripe {
             self.status = status
             self.customer = customer
             self.items = items
-            self.cancelAtPeriodEnd = cancelAtPeriodEnd
+            self.willCancel = willCancel
             self.discounts = discounts
             self.created = created
             self.latestInvoice = latestInvoice

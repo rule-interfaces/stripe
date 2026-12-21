@@ -39,7 +39,7 @@ extension Stripe.API.Test.Unit {
             items: [.kept("si_1", quantity: 5), .deleted("si_2"), .added("price_seat", quantity: 2)],
             proration: .invoice,
             payment: .allow,
-            cancelAtPeriodEnd: false,
+            willCancel: false,
             discounts: [.init(promotionCode: "promo_1")]
         )
         let call = Stripe.API.Call.subscriptions(.update(id: "sub_1", update))
@@ -86,18 +86,18 @@ extension Stripe.API.Test.Unit {
         let item = try #require(subscription.items?.data.first)
 
         #expect(subscription.status == .incomplete)
-        #expect(subscription.cancelAtPeriodEnd == true)
+        #expect(subscription.willCancel == true)
         #expect(subscription.created == 1_743_465_600)
         #expect(subscription.discounts == [.id("di_1")])
         #expect(item.id == "si_1")
         #expect(item.quantity == 3)
-        #expect(item.price?.recurring == .init(interval: .month, intervalCount: 1))
+        #expect(item.price?.recurring == .init(interval: .month, count: 1))
         #expect(item.price?.unitAmount == 1_200)
         #expect(item.price?.product?.id == "prod_1")
         #expect(subscription.quantity == 3)
         #expect(subscription.periodEnd == 1_746_057_600)
         #expect(subscription.latestInvoice?.object?.confirmationSecret?.clientSecret == "pi_1_secret_2")
-        #expect(subscription.latestInvoice?.object?.amountDue == 3_600)
+        #expect(subscription.latestInvoice?.object?.due == 3_600)
     }
 }
 
@@ -124,11 +124,11 @@ extension Stripe.API.Test.Integration {
 
         let changed = try await stripe.subscriptions.update(
             id: "sub_1",
-            .init(items: [.kept("si_1", quantity: 5), .deleted("si_2")], proration: .invoice, cancelAtPeriodEnd: true)
+            .init(items: [.kept("si_1", quantity: 5), .deleted("si_2")], proration: .invoice, willCancel: true)
         )
         #expect(changed.items?.data.map(\.id) == ["si_1"])
         #expect(changed.quantity == 5)
-        #expect(changed.cancelAtPeriodEnd == true)
+        #expect(changed.willCancel == true)
         #expect(try await stripe.subscriptions.cancel(id: "sub_1").status == .canceled)
         await #expect(throws: Stripe.Failure.refused(.missing("price_9", kind: "price"), .badRequest)) {
             try await stripe.subscriptions.create(.init(customer: "cus_1", items: [.init(price: "price_9")]), key: nil)
