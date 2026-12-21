@@ -7,17 +7,15 @@ extension Stripe.Billing.Portal {
         public var id: Stripe.Identifier<Session>
         public var url: IETF.RFC.`3986`.URI
         public var customer: Stripe.Identifier<Stripe.Customer>?
-        // swift-linter:disable:next compound identifier
-        // REASON: Stripe names this field return_url (https://docs.stripe.com/api/customer_portal/sessions/object).
         public var returnURL: IETF.RFC.`3986`.URI?
-        public var livemode: Bool?
+        public var livemode: Stripe.Mode?
 
         public init(
             id: Stripe.Identifier<Session>,
             url: IETF.RFC.`3986`.URI,
             customer: Stripe.Identifier<Stripe.Customer>? = nil,
             returnURL: IETF.RFC.`3986`.URI? = nil,
-            livemode: Bool? = nil
+            livemode: Stripe.Mode? = nil
         ) {
             self.id = id
             self.url = url

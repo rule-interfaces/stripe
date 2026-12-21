@@ -15,7 +15,7 @@ extension Stripe.API.Test.Unit {
             discounts: [.init(coupon: "co_1")],
             defaultPaymentMethod: "pm_1",
             metadata: ["team": "7"],
-            paymentBehavior: .wait
+            payment: .wait
         )
         let call = Stripe.API.Call.subscriptions(.create(create, key: "team-7"))
         let request = try Stripe.API.router.request(for: call)
@@ -37,8 +37,8 @@ extension Stripe.API.Test.Unit {
     func `a subscription is updated with items kept, deleted and added by a POST to its own path`() throws {
         let update = Stripe.Subscription.Update(
             items: [.kept("si_1", quantity: 5), .deleted("si_2"), .added("price_seat", quantity: 2)],
-            prorationBehavior: .invoice,
-            paymentBehavior: .allow,
+            proration: .invoice,
+            payment: .allow,
             cancelAtPeriodEnd: false,
             discounts: [.init(promotionCode: "promo_1")]
         )
@@ -114,7 +114,7 @@ extension Stripe.API.Test.Integration {
         let stripe = Stripe.API(sending: Stripe.API.served(.holding([], subscriptions: [held], prices: [seat, extra])))
 
         let created = try await stripe.subscriptions.create(
-            .init(customer: "cus_1", items: [.init(price: "price_seat", quantity: 4)], paymentBehavior: .wait),
+            .init(customer: "cus_1", items: [.init(price: "price_seat", quantity: 4)], payment: .wait),
             key: "k1"
         )
         #expect(created.id == "sub_test_k1")
@@ -124,7 +124,7 @@ extension Stripe.API.Test.Integration {
 
         let changed = try await stripe.subscriptions.update(
             id: "sub_1",
-            .init(items: [.kept("si_1", quantity: 5), .deleted("si_2")], prorationBehavior: .invoice, cancelAtPeriodEnd: true)
+            .init(items: [.kept("si_1", quantity: 5), .deleted("si_2")], proration: .invoice, cancelAtPeriodEnd: true)
         )
         #expect(changed.items?.data.map(\.id) == ["si_1"])
         #expect(changed.quantity == 5)

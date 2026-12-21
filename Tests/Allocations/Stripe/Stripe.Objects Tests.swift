@@ -6,14 +6,14 @@
 
     extension Allocations {
         static let meterPayload: [String: String] = ["value": "1"]
-        static let meterEvent = Stripe.Billing.Meter.Event(identifier: "mev_1", name: "calls", payload: meterPayload, timestamp: 1, created: 1, livemode: false)
+        static let meterEvent = Stripe.Billing.Meter.Event(identifier: "mev_1", name: "calls", payload: meterPayload, timestamp: 1, created: 1, livemode: .test)
         static let subscriptionMetadata: [String: String] = ["sale": "grant"]
 
         @Test
         func `Stripe.Billing.Meter.Event.init(identifier:name:payload:timestamp:created:livemode:) keeps the event`() {
             Self.record("Stripe.Billing.Meter.Event.init(identifier:name:payload:timestamp:created:livemode:)", expected: 0) {
                 Benchmark.consume(
-                    Stripe.Billing.Meter.Event(identifier: "mev_1", name: "calls", payload: Self.meterPayload, timestamp: 1, created: 1, livemode: false)
+                    Stripe.Billing.Meter.Event(identifier: "mev_1", name: "calls", payload: Self.meterPayload, timestamp: 1, created: 1, livemode: .test)
                 )
             }
         }

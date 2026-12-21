@@ -40,7 +40,7 @@ extension Stripe.Webhook.Test.Integration {
         #expect(request.target.reference == "/webhook")
         #expect(request.headers[Stripe.Webhook.Signature.field].first?.text == signature.description)
         #expect(await HTTP.answer(request, with: Self.served(into: events)).status == .noContent)
-        #expect(events.calls == [Stripe.Event(id: "evt_1", type: "checkout.session.completed", created: 1_765_400_000, livemode: false)])
+        #expect(events.calls == [Stripe.Event(id: "evt_1", type: "checkout.session.completed", created: 1_765_400_000, livemode: .test)])
     }
 
     @Test(.timeLimit(.minutes(1)))

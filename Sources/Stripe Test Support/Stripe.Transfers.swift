@@ -20,7 +20,7 @@ extension Stripe.Transfers {
                 destination: transfer.destination,
                 group: transfer.group,
                 created: 1_765_400_000,
-                livemode: false,
+                livemode: .test,
                 reversed: false,
                 metadata: transfer.metadata
             )

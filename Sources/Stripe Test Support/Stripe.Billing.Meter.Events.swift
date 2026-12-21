@@ -9,7 +9,7 @@ extension Stripe.Billing.Meter.Events {
                 payload: input.event.payload,
                 timestamp: input.event.timestamp ?? 1_765_400_000,
                 created: 1_765_400_000,
-                livemode: false
+                livemode: .test
             )
         })
     }

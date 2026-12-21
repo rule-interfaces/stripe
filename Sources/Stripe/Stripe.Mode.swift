@@ -6,12 +6,6 @@ extension Stripe {
 }
 
 extension Stripe.Mode {
-    // swift-linter:disable:next bool public parameter
-    // REASON: the value is Stripe's own `livemode` member, read from an object or an event.
-    public init(livemode: Bool) {
-        self = livemode ? .live : .test
-    }
-
     public init?(key: String) {
         if key.hasPrefix("sk_live_") || key.hasPrefix("rk_live_") {
             self = .live

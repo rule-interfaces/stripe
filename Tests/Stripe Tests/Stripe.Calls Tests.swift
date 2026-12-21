@@ -96,13 +96,13 @@ extension Stripe.API.Test.Unit {
     func `a subscription session writes every choice of its caller as a bracket key`() throws {
         var create = Stripe.Checkout.Session.Create.invented
         create.mode = .subscription
-        create.successURL = .init(sessionAfter: try .init("https://example.com/thanks?session="))
-        create.cancelURL = nil
+        create.destination = .init(sessionAfter: try .init("https://example.com/thanks?session="))
+        create.cancellation = nil
         create.metadata = [:]
-        create.lineItems[0].priceData?.recurring = .init(interval: .year)
-        create.lineItems[0].priceData?.productData.taxCode = "txcd_10202003"
-        create.billingAddressCollection = .required
-        create.taxIDCollection = .init(enabled: true)
+        create.lineItems[0].definition?.recurring = .init(interval: .year)
+        create.lineItems[0].definition?.productData.taxCode = "txcd_10202003"
+        create.address = .required
+        create.tax = .init(enabled: true)
         create.customFields = [.init(key: "company", label: .init(type: .custom, custom: "Company"), type: .text)]
         create.subscriptionData = .init(metadata: ["sale": "grant"])
         let call = Stripe.API.Call.checkout(.sessions(.create(create, key: nil)))
@@ -126,7 +126,7 @@ extension Stripe.API.Test.Unit {
     func `a line item of a metered price names the price and carries no quantity`() throws {
         var create = Stripe.Checkout.Session.Create.invented
         create.mode = .subscription
-        create.cancelURL = nil
+        create.cancellation = nil
         create.metadata = [:]
         create.lineItems = [.init(price: "price_1")]
         create.subscriptionData = .init(metadata: ["account": "7"])
@@ -167,8 +167,8 @@ extension Stripe.API.Test.Unit {
     @Test
     func `a single payment asks for a customer and an invoice`() throws {
         var create = Stripe.Checkout.Session.Create.invented
-        create.customerCreation = .always
-        create.invoiceCreation = .init(enabled: true)
+        create.creation = .always
+        create.invoicing = .init(enabled: true)
         let body = text(try Stripe.API.router.request(for: .checkout(.sessions(.create(create, key: nil)))).content)
 
         #expect(body.hasSuffix("&customer_creation=always&invoice_creation%5Benabled%5D=true"))
@@ -183,18 +183,18 @@ extension Stripe.API.Test.Unit {
         let first = try Stripe.Checkout.Session.coder.parse(plain)
         let second = try Stripe.Checkout.Session.coder.parse(expanded)
 
-        #expect(first.paymentStatus == .paid)
-        #expect(first.paymentLink?.id == "plink_1")
-        #expect(first.paymentIntent == .id("pi_1"))
+        #expect(first.payment == .paid)
+        #expect(first.link?.id == "plink_1")
+        #expect(first.intent == .id("pi_1"))
         #expect(first.customer?.id == "cus_1")
         #expect(first.subscription?.id == "sub_1")
         #expect(first.amountTotal == 1_500)
         #expect(first.currency?.code == .eur)
-        #expect(first.totalDetails?.amountTax == 260)
-        #expect(try first.customerDetails == .init(email: Email.Address("a@example.com"), name: "A"))
+        #expect(first.totals?.amountTax == 260)
+        #expect(try first.details == .init(email: Email.Address("a@example.com"), name: "A"))
         #expect(first.customFields == [.init(key: "company", text: .init(value: "A BV"))])
-        #expect(second.paymentStatus == .waived)
-        #expect(second.paymentIntent?.object?.latestCharge?.object == Stripe.Charge(id: "ch_1", refunded: true, disputed: false))
+        #expect(second.payment == .waived)
+        #expect(second.intent?.object?.latestCharge?.object == Stripe.Charge(id: "ch_1", refunded: true, disputed: false))
         var bytes: [UInt8] = []
         try Stripe.Checkout.Session.coder.serialize(second, into: &bytes)
         #expect(try Stripe.Checkout.Session.coder.parse(String(decoding: bytes, as: UTF8.self)) == second)
@@ -215,7 +215,13 @@ extension Stripe.API.Test.Unit {
         #expect(Stripe.Mode("cs_live_a1") == .live)
         #expect(Stripe.Mode("cs_test_a1") == .test)
         #expect(Stripe.Mode("pi_1") == nil)
-        #expect(Stripe.Mode(livemode: true) == .live)
+    }
+
+    @Test
+    func `the mode is Stripe's livemode boolean on the wire`() throws {
+        #expect(try Stripe.Mode(jsonString: "true") == .live)
+        #expect(try Stripe.Mode(jsonString: "false") == .test)
+        #expect(Stripe.Mode.live.json == .bool(true))
     }
 
     @Test
@@ -230,7 +236,7 @@ extension Stripe.API.Test.Unit {
     @Test
     func `a session writes the email of its customer and the default of a text field`() throws {
         var create = Stripe.Checkout.Session.Create.invented
-        create.customerEmail = try Email.Address("a@example.com")
+        create.email = try Email.Address("a@example.com")
         create.customFields = [.init(key: "company", label: .init(type: .custom, custom: "Company"), type: .text, text: .init(defaultValue: "A BV"))]
         let body = text(try Stripe.API.router.request(for: .checkout(.sessions(.create(create, key: nil)))).content)
         #expect(body.contains("custom_fields%5B0%5D%5Btext%5D%5Bdefault_value%5D=A+BV"))
@@ -249,7 +255,7 @@ extension Stripe.API.Test.Unit {
         #expect(invoice.totalExcludingTax == 10_000)
         #expect(invoice.parent?.subscriptionDetails?.subscription?.id == "sub_1")
         #expect(invoice.parent?.subscriptionDetails?.metadata == ["sale": "grant"])
-        #expect(Stripe.Event(id: "evt_2", type: "other", created: 1, livemode: false).kind == nil)
+        #expect(Stripe.Event(id: "evt_2", type: "other", created: 1, livemode: .test).kind == nil)
     }
 
     @Test

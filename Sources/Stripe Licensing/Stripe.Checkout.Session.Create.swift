@@ -36,11 +36,11 @@
             let yearly = purchase.term == .yearly
             self.init(
                 mode: yearly ? .subscription : .payment,
-                successURL: .init(sessionAfter: paid),
-                cancelURL: left,
+                destination: .init(sessionAfter: paid),
+                cancellation: left,
                 lineItems: [
                     .init(
-                        priceData: .init(
+                        definition: .init(
                             currency: currency,
                             unitAmount: Swift.Int64(clamping: UInt(purchase.amount)),
                             productData: .init(name: purchase.label, taxCode: taxCode),
@@ -50,12 +50,12 @@
                     )
                 ],
                 metadata: metadata,
-                billingAddressCollection: billingAddress,
+                address: billingAddress,
                 customFields: [company],
                 subscriptionData: yearly ? .init(metadata: ["sale": Licensing.Checkout.sale]) : nil,
-                customerCreation: yearly ? nil : .always,
+                creation: yearly ? nil : .always,
                 managedPayments: managedPayments,
-                customerEmail: email
+                email: email
             )
         }
     }
@@ -70,11 +70,11 @@
             let metadata = ["sale": Licensing.Meter.sale, "holder": offer.holder, "price": offer.price]
             self.init(
                 mode: .subscription,
-                successURL: .init(paid),
-                cancelURL: left,
+                destination: .init(paid),
+                cancellation: left,
                 lineItems: [.init(price: .init(offer.price))],
                 metadata: metadata,
-                billingAddressCollection: billingAddress,
+                address: billingAddress,
                 subscriptionData: .init(metadata: metadata),
                 managedPayments: managedPayments
             )

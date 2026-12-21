@@ -18,7 +18,7 @@ extension Stripe.Checkout.Sessions {
                 return Stripe.Checkout.Session(
                     id: Stripe.Checkout.Session.ID("cs_test_" + number),
                     created: 1_765_400_000,
-                    livemode: false,
+                    livemode: .test,
                     mode: input.session.mode,
                     status: .open,
                     url: IETF.RFC.`3986`.URI(unchecked: "https://checkout.stripe.com/c/pay/cs_test_" + number),
@@ -34,8 +34,8 @@ extension Stripe.Checkout.Sessions {
             list: { input throws(Stripe.Failure) in
                 let sessions = sessions.filter { session in
                     (input.page.status == nil || session.status == input.page.status)
-                        && (input.page.paymentIntent == nil || session.paymentIntent?.id == input.page.paymentIntent)
-                        && (input.page.customerDetails?.email == nil || session.customerDetails?.email == input.page.customerDetails?.email)
+                        && (input.page.paymentIntent == nil || session.intent?.id == input.page.paymentIntent)
+                        && (input.page.customerDetails?.email == nil || session.details?.email == input.page.customerDetails?.email)
                 }
                 let start = input.page.startingAfter.flatMap { after in sessions.firstIndex { $0.id == after }.map { $0 + 1 } } ?? 0
                 let rest = sessions[start...]

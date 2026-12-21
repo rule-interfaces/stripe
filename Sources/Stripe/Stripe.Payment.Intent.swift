@@ -19,7 +19,7 @@ extension Stripe.Payment {
         public var receiptEmail: Email.Address?
         public var statementDescriptorSuffix: String?
         public var created: Int64?
-        public var livemode: Bool?
+        public var livemode: Stripe.Mode?
 
         public init(
             id: Stripe.Identifier<Intent>,
@@ -35,7 +35,7 @@ extension Stripe.Payment {
             receiptEmail: Email.Address? = nil,
             statementDescriptorSuffix: String? = nil,
             created: Int64? = nil,
-            livemode: Bool? = nil
+            livemode: Stripe.Mode? = nil
         ) {
             self.id = id
             self.latestCharge = latestCharge

@@ -55,11 +55,11 @@
             } catch {
                 throw .malformed
             }
-            guard session.paymentStatus == .paid || session.paymentStatus == .waived else {
+            guard session.payment == .paid || session.payment == .waived else {
                 self = .other
                 return
             }
-            guard let email = session.customerDetails?.email?.address,
+            guard let email = session.details?.email?.address,
                 let plan = session.metadata?["plan"],
                 let term = session.metadata?["term"].flatMap(Licensing.Grant.Term.init(rawValue:)),
                 let amount = session.amountTotal,
@@ -69,15 +69,15 @@
             self = .paid(
                 .init(
                     payment: session.id.description,
-                    licensee: [company, session.customerDetails?.name].compactMap { $0 }.first { !$0.isEmpty } ?? email,
+                    licensee: [company, session.details?.name].compactMap { $0 }.first { !$0.isEmpty } ?? email,
                     email: email,
                     plan: plan,
                     term: term,
                     amount: Cardinal(UInt(clamping: amount)),
-                    tax: Cardinal(UInt(clamping: session.totalDetails?.amountTax ?? 0)),
+                    tax: Cardinal(UInt(clamping: session.totals?.amountTax ?? 0)),
                     currency: currency.rawValue,
                     subscription: session.subscription?.id.description,
-                    test: !event.livemode,
+                    test: event.livemode == .test,
                     holder: session.metadata?["holder"],
                     customer: session.customer?.id.description
                 )
@@ -98,7 +98,7 @@
                 amount: Cardinal(UInt(clamping: invoice.amountPaid)),
                 tax: Cardinal(UInt(clamping: invoice.amountPaid - (invoice.totalExcludingTax ?? invoice.amountPaid))),
                 currency: invoice.currency.rawValue,
-                test: !event.livemode
+                test: event.livemode == .test
             )
         }
     }

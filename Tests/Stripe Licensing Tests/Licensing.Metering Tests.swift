@@ -89,8 +89,8 @@
             #expect(input.session.metadata == ["sale": "licensing-meter", "holder": "account-7", "price": "price_1"])
             #expect(input.session.subscriptionData == .init(metadata: input.session.metadata))
             #expect(input.session.managedPayments == .init(enabled: true))
-            #expect(input.session.taxIDCollection == nil)
-            #expect(input.session.cancelURL?.description == "https://example.com/account")
+            #expect(input.session.tax == nil)
+            #expect(input.session.cancellation?.description == "https://example.com/account")
 
             _ = try await metering.receive(Self.delivery(Self.completed()))
             await #expect(throws: Licensing.Metering.Failure.subscribed) {

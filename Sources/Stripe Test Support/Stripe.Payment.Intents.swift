@@ -36,7 +36,7 @@ extension Stripe.Payment.Intents {
                     receiptEmail: intent.receiptEmail,
                     statementDescriptorSuffix: intent.statementDescriptorSuffix,
                     created: 1_765_400_000,
-                    livemode: false
+                    livemode: .test
                 )
             },
             retrieve: { input throws(Stripe.Failure) in

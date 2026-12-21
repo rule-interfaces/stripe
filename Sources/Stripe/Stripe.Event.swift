@@ -8,10 +8,10 @@ extension Stripe {
         public var id: String
         public var type: String
         public var created: Int64
-        public var livemode: Bool
+        public var livemode: Stripe.Mode
         public var data: Data
 
-        public init(id: String, type: String, created: Int64, livemode: Bool, data: Data = Data(object: .init(.object([])))) {
+        public init(id: String, type: String, created: Int64, livemode: Stripe.Mode, data: Data = Data(object: .init(.object([])))) {
             self.id = id
             self.type = type
             self.created = created

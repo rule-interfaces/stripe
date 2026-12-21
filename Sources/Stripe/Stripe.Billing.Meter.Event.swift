@@ -11,7 +11,7 @@ extension Stripe.Billing.Meter {
         public var payload: [String: String]
         public var timestamp: Int64
         public var created: Int64
-        public var livemode: Bool
+        public var livemode: Stripe.Mode
 
         public init(
             identifier: Stripe.Identifier<Event>,
@@ -19,7 +19,7 @@ extension Stripe.Billing.Meter {
             payload: [String: String],
             timestamp: Int64,
             created: Int64,
-            livemode: Bool
+            livemode: Stripe.Mode
         ) {
             self.identifier = identifier
             self.name = name

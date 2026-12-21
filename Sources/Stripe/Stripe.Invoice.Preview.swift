@@ -1,3 +1,4 @@
+import Coder_Macros
 public import Form
 public import Form_Macros
 public import JSON
@@ -9,20 +10,17 @@ extension Stripe.Invoice {
     @frozen public struct Preview: Form.Coded, JSON.Coded, Hashable, Sendable {
         public var customer: Stripe.Identifier<Stripe.Customer>?
         public var subscription: Stripe.Identifier<Stripe.Subscription>?
-        // swift-linter:disable:next compound identifier
-        // REASON: Stripe names this field subscription_details (https://docs.stripe.com/api/invoices/create_preview).
-        public var subscriptionDetails: Change?
+        @Named("subscription_details")
+        public var change: Change?
 
-        // swift-linter:disable:next compound identifier
-        // REASON: Stripe names this field subscription_details (https://docs.stripe.com/api/invoices/create_preview).
         public init(
             customer: Stripe.Identifier<Stripe.Customer>? = nil,
             subscription: Stripe.Identifier<Stripe.Subscription>? = nil,
-            subscriptionDetails: Change? = nil
+            change: Change? = nil
         ) {
             self.customer = customer
             self.subscription = subscription
-            self.subscriptionDetails = subscriptionDetails
+            self.change = change
         }
     }
 }

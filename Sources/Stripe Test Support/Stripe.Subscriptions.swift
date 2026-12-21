@@ -48,7 +48,7 @@ extension Stripe.Subscriptions {
                     throw .refused(Stripe.Error(type: "invalid_request_error", message: "items", param: "items"), .badRequest)
                 }
                 let id = "sub_test_" + (input.key?.description ?? "1")
-                let waits = create.paymentBehavior == .wait
+                let waits = create.payment == .wait
                 let invoice = Stripe.Invoice(
                     id: .init("in_test_" + (input.key?.description ?? "1")),
                     amountPaid: 0,

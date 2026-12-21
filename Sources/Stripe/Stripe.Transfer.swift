@@ -12,7 +12,7 @@ extension Stripe {
         @Named("transfer_group")
         public var group: String?
         public var created: Int64?
-        public var livemode: Bool?
+        public var livemode: Stripe.Mode?
         public var reversed: Bool?
         public var metadata: [String: String]?
 
@@ -23,7 +23,7 @@ extension Stripe {
             destination: Stripe.Identifier<Stripe.Account>? = nil,
             group: String? = nil,
             created: Int64? = nil,
-            livemode: Bool? = nil,
+            livemode: Stripe.Mode? = nil,
             reversed: Bool? = nil,
             metadata: [String: String]? = nil
         ) {

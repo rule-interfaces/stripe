@@ -30,15 +30,15 @@ extension Stripe.API.Test.Unit {
 
         #expect(session.id == "cs_test_a1")
         #expect(session.url == nil)
-        #expect(session.paymentLink == nil)
+        #expect(session.link == nil)
         #expect(session.subscription == nil)
         #expect(session.customer?.id == "cus_1")
-        #expect(session.paymentIntent?.id == "pi_1")
-        #expect(session.customerDetails == .init(email: try Email.Address("buyer@example.com"), name: "A. Buyer"))
-        #expect(session.totalDetails?.amountTax == 105_000)
+        #expect(session.intent?.id == "pi_1")
+        #expect(session.details == .init(email: try Email.Address("buyer@example.com"), name: "A. Buyer"))
+        #expect(session.totals?.amountTax == 105_000)
         #expect(session.currency?.code == .eur)
         #expect(session.customFields == [.init(key: "company", text: .init(value: "Example B.V."))])
-        #expect(Stripe.Mode(livemode: session.livemode) == .test)
+        #expect(session.livemode == .test)
     }
 
     @Test
@@ -52,7 +52,7 @@ extension Stripe.API.Test.Unit {
         let session = try Stripe.Checkout.Session.coder.parse(bare)
 
         #expect(session.metadata == nil)
-        #expect(session.paymentIntent?.object?.latestCharge?.object == .init(id: "ch_1", refunded: true, disputed: false))
+        #expect(session.intent?.object?.latestCharge?.object == .init(id: "ch_1", refunded: true, disputed: false))
     }
 
     @Test
@@ -87,7 +87,7 @@ extension Stripe.API.Test.Unit {
         #expect(first.totalExcludingTax == 500_000)
         let second = try Stripe.Invoice.coder.parse(acacia)
         #expect(second.subscription?.id == "sub_2")
-        #expect(second.subscriptionDetails?.metadata == nil)
+        #expect(second.details?.metadata == nil)
         #expect(second.totalExcludingTax == nil)
         #expect(try Stripe.Invoice.coder.parse(alone).parent == nil)
     }
@@ -180,7 +180,7 @@ extension Stripe.API.Test.Unit {
         #expect(event.payload == ["value": "25", "stripe_customer_id": "cus_NciAYcXfLnqBoz"])
         #expect(event.timestamp == 1_680_210_639)
         #expect(event.created == 1_704_824_589)
-        #expect(Stripe.Mode(livemode: event.livemode) == .live)
+        #expect(event.livemode == .live)
     }
 
     @Test

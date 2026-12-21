@@ -77,7 +77,7 @@ extension Stripe.API.Test.Unit {
         let preview = Stripe.Invoice.Preview(
             customer: "cus_1",
             subscription: "sub_1",
-            subscriptionDetails: .init(items: [.kept("si_1", quantity: 6)], prorationBehavior: .create, prorationDate: 1_745_000_000)
+            change: .init(items: [.kept("si_1", quantity: 6)], proration: .create, date: 1_745_000_000)
         )
         let call = Stripe.API.Call.invoices(.preview(preview))
         let request = try Stripe.API.router.request(for: call)
@@ -131,8 +131,8 @@ extension Stripe.API.Test.Unit {
         #expect(invoice.periodStart == 1_743_465_600)
         #expect(invoice.periodEnd == 1_743_465_600)
         #expect(invoice.customer?.id == "cus_1")
-        #expect(invoice.hostedInvoiceURL?.value == "https://invoice.stripe.com/i/acct_1/test_1")
-        #expect(invoice.invoicePDF?.value == "https://pay.stripe.com/invoice/acct_1/test_1/pdf")
+        #expect(invoice.page?.value == "https://invoice.stripe.com/i/acct_1/test_1")
+        #expect(invoice.pdf?.value == "https://pay.stripe.com/invoice/acct_1/test_1/pdf")
         #expect(invoice.confirmationSecret == nil)
         #expect(invoice.parent?.subscriptionDetails?.subscription?.id == "sub_1R3")
         #expect(line.amount == 3_600)

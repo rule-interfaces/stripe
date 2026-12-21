@@ -13,30 +13,24 @@ extension Stripe.Subscription {
         public var items: [Item]
         @Absent([])
         public var discounts: [Stripe.Discount.Grant]
-        // swift-linter:disable:next compound identifier
-        // REASON: Stripe names this field default_payment_method (https://docs.stripe.com/api/subscriptions/create).
         public var defaultPaymentMethod: Stripe.Identifier<Stripe.Payment.Method>?
         @Absent([:])
         public var metadata: [String: String]
-        // swift-linter:disable:next compound identifier
-        // REASON: Stripe names these fields payment_behavior and proration_behavior (https://docs.stripe.com/api/subscriptions/create).
-        public var paymentBehavior: Stripe.Subscription.Payment?
-        // swift-linter:disable:next compound identifier
-        // REASON: Stripe names these fields payment_behavior and proration_behavior (https://docs.stripe.com/api/subscriptions/create).
-        public var prorationBehavior: Stripe.Subscription.Proration?
+        @Named("payment_behavior")
+        public var payment: Stripe.Subscription.Payment?
+        @Named("proration_behavior")
+        public var proration: Stripe.Subscription.Proration?
         @Absent([])
         public var expand: [Stripe.Subscription.Expansion]
 
-        // swift-linter:disable:next compound identifier
-        // REASON: Stripe names these fields default_payment_method, payment_behavior and proration_behavior (https://docs.stripe.com/api/subscriptions/create).
         public init(
             customer: Stripe.Identifier<Stripe.Customer>,
             items: [Item],
             discounts: [Stripe.Discount.Grant] = [],
             defaultPaymentMethod: Stripe.Identifier<Stripe.Payment.Method>? = nil,
             metadata: [String: String] = [:],
-            paymentBehavior: Stripe.Subscription.Payment? = nil,
-            prorationBehavior: Stripe.Subscription.Proration? = nil,
+            payment: Stripe.Subscription.Payment? = nil,
+            proration: Stripe.Subscription.Proration? = nil,
             expand: [Stripe.Subscription.Expansion] = [.confirmation]
         ) {
             self.customer = customer
@@ -44,8 +38,8 @@ extension Stripe.Subscription {
             self.discounts = discounts
             self.defaultPaymentMethod = defaultPaymentMethod
             self.metadata = metadata
-            self.paymentBehavior = paymentBehavior
-            self.prorationBehavior = prorationBehavior
+            self.payment = payment
+            self.proration = proration
             self.expand = expand
         }
     }

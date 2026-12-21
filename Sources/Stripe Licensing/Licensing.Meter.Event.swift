@@ -20,7 +20,7 @@
                 } catch {
                     throw .malformed
                 }
-                guard session.mode == .subscription, session.paymentStatus == .paid || session.paymentStatus == .waived else {
+                guard session.mode == .subscription, session.payment == .paid || session.payment == .waived else {
                     self = .other
                     return
                 }
@@ -30,7 +30,7 @@
                     let price = session.metadata?["price"]
                 else { throw .malformed }
                 self = .started(
-                    .init(id: id.description, holder: holder, customer: customer.description, price: price, since: moment, test: !event.livemode)
+                    .init(id: id.description, holder: holder, customer: customer.description, price: price, since: moment, test: event.livemode == .test)
                 )
 
             case .deleted:
@@ -51,7 +51,7 @@
                         customer: customer.description,
                         price: price,
                         since: moment,
-                        test: !event.livemode,
+                        test: event.livemode == .test,
                         until: moment
                     )
                 )

@@ -10,36 +10,36 @@
         static let licence = Stripe.Checkout.Session.Create.Item.Price.Product(name: "Licence")
         static let licencePrice = Stripe.Checkout.Session.Create.Item.Price(currency: euro, unitAmount: 1_500, productData: licence)
         static let companyLabel = Stripe.Checkout.Session.Create.Field.Label(type: .custom, custom: "Company")
-        static let lineItems: [Stripe.Checkout.Session.Create.Item] = [Stripe.Checkout.Session.Create.Item(priceData: licencePrice, quantity: nil)]
+        static let lineItems: [Stripe.Checkout.Session.Create.Item] = [Stripe.Checkout.Session.Create.Item(definition: licencePrice, quantity: nil)]
         static let orderMetadata: [String: String] = ["order": "7"]
 
         @Test
         func
-            `Stripe.Checkout.Session.init(id:created:livemode:mode:status:url:metadata:paymentStatus:paymentLink:paymentIntent:customer:customerDetails:amountTotal:totalDetails:currency:subscription:customFields:) keeps the session`()
+            `Stripe.Checkout.Session.init(id:created:livemode:mode:status:url:metadata:payment:link:intent:customer:details:amountTotal:totals:currency:subscription:customFields:) keeps the session`()
         {
             Self.record(
-                "Stripe.Checkout.Session.init(id:created:livemode:mode:status:url:metadata:paymentStatus:paymentLink:paymentIntent:customer:customerDetails:amountTotal:totalDetails:currency:subscription:customFields:)",
+                "Stripe.Checkout.Session.init(id:created:livemode:mode:status:url:metadata:payment:link:intent:customer:details:amountTotal:totals:currency:subscription:customFields:)",
                 expected: 0
             ) {
                 Benchmark.consume(
-                    Stripe.Checkout.Session(id: "cs_1", created: 1, livemode: false, mode: .payment, status: nil, url: Self.thanksAddress, metadata: Self.orderMetadata)
+                    Stripe.Checkout.Session(id: "cs_1", created: 1, livemode: .test, mode: .payment, status: nil, url: Self.thanksAddress, metadata: Self.orderMetadata)
                 )
             }
         }
 
         @Test
         func
-            `Stripe.Checkout.Session.Create.init(mode:successURL:cancelURL:lineItems:metadata:billingAddressCollection:taxIDCollection:customFields:subscriptionData:customerCreation:invoiceCreation:managedPayments:customerEmail:) keeps the request`()
+            `Stripe.Checkout.Session.Create.init(mode:destination:cancellation:lineItems:metadata:address:tax:customFields:subscriptionData:creation:invoicing:managedPayments:email:) keeps the request`()
         {
             Self.record(
-                "Stripe.Checkout.Session.Create.init(mode:successURL:cancelURL:lineItems:metadata:billingAddressCollection:taxIDCollection:customFields:subscriptionData:customerCreation:invoiceCreation:managedPayments:customerEmail:)",
+                "Stripe.Checkout.Session.Create.init(mode:destination:cancellation:lineItems:metadata:address:tax:customFields:subscriptionData:creation:invoicing:managedPayments:email:)",
                 expected: 0
             ) {
                 Benchmark.consume(
                     Stripe.Checkout.Session.Create(
                         mode: .payment,
-                        successURL: .init(rawValue: "https://example.com/thanks"),
-                        cancelURL: Self.leftAddress,
+                        destination: .init(rawValue: "https://example.com/thanks"),
+                        cancellation: Self.leftAddress,
                         lineItems: Self.lineItems,
                         metadata: Self.orderMetadata
                     )
@@ -109,8 +109,8 @@
         }
 
         @Test
-        func `Stripe.Invoice.init(id:amountPaid:currency:totalExcludingTax:subscription:parent:subscriptionDetails:) keeps the invoice`() {
-            Self.record("Stripe.Invoice.init(id:amountPaid:currency:totalExcludingTax:subscription:parent:subscriptionDetails:)", expected: 0) {
+        func `Stripe.Invoice.init(id:amountPaid:currency:totalExcludingTax:subscription:parent:details:) keeps the invoice`() {
+            Self.record("Stripe.Invoice.init(id:amountPaid:currency:totalExcludingTax:subscription:parent:details:)", expected: 0) {
                 Benchmark.consume(Stripe.Invoice(id: "in_1", amountPaid: 12_100, currency: Self.euro, subscription: .id("sub_1")))
             }
         }

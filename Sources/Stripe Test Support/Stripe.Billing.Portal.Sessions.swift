@@ -8,7 +8,7 @@ extension Stripe.Billing.Portal.Sessions {
                 url: IETF.RFC.`3986`.URI(unchecked: "https://billing.stripe.com/p/session/test_1"),
                 customer: input.session.customer,
                 returnURL: input.session.returnURL,
-                livemode: false
+                livemode: .test
             )
         })
     }

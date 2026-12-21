@@ -7,28 +7,23 @@ extension Stripe.Checkout {
     @frozen public struct Session: JSON.Coded, Hashable, Sendable, Identifiable {
         public var id: ID
         public var created: Int64
-        public var livemode: Bool
+        public var livemode: Stripe.Mode
         public var mode: Mode
         public var status: Status?
         public var url: IETF.RFC.`3986`.URI?
         public var metadata: [String: String]?
-        // swift-linter:disable:next compound identifier
-        // REASON: Stripe names these fields so (https://docs.stripe.com/api/checkout/sessions/object).
-        public var paymentStatus: Paid?
-        // swift-linter:disable:next compound identifier
-        // REASON: Stripe names these fields so (https://docs.stripe.com/api/checkout/sessions/object).
-        public var paymentLink: Stripe.Expandable<Stripe.Payment.Link>?
-        // swift-linter:disable:next compound identifier
-        // REASON: Stripe names these fields so (https://docs.stripe.com/api/checkout/sessions/object).
-        public var paymentIntent: Stripe.Expandable<Stripe.Payment.Intent>?
+        @Named("payment_status")
+        public var payment: Paid?
+        @Named("payment_link")
+        public var link: Stripe.Expandable<Stripe.Payment.Link>?
+        @Named("payment_intent")
+        public var intent: Stripe.Expandable<Stripe.Payment.Intent>?
         public var customer: Stripe.Expandable<Stripe.Customer>?
-        // swift-linter:disable:next compound identifier
-        // REASON: Stripe names these fields so (https://docs.stripe.com/api/checkout/sessions/object).
-        public var customerDetails: Details?
+        @Named("customer_details")
+        public var details: Details?
         public var amountTotal: Int64?
-        // swift-linter:disable:next compound identifier
-        // REASON: Stripe names these fields so (https://docs.stripe.com/api/checkout/sessions/object).
-        public var totalDetails: Totals?
+        @Named("total_details")
+        public var totals: Totals?
         public var currency: Stripe.Currency?
         public var subscription: Stripe.Expandable<Stripe.Subscription>?
         @Absent([])
@@ -37,18 +32,18 @@ extension Stripe.Checkout {
         public init(
             id: ID,
             created: Int64,
-            livemode: Bool,
+            livemode: Stripe.Mode,
             mode: Mode,
             status: Status?,
             url: IETF.RFC.`3986`.URI?,
             metadata: [String: String]?,
-            paymentStatus: Paid? = nil,
-            paymentLink: Stripe.Expandable<Stripe.Payment.Link>? = nil,
-            paymentIntent: Stripe.Expandable<Stripe.Payment.Intent>? = nil,
+            payment: Paid? = nil,
+            link: Stripe.Expandable<Stripe.Payment.Link>? = nil,
+            intent: Stripe.Expandable<Stripe.Payment.Intent>? = nil,
             customer: Stripe.Expandable<Stripe.Customer>? = nil,
-            customerDetails: Details? = nil,
+            details: Details? = nil,
             amountTotal: Int64? = nil,
-            totalDetails: Totals? = nil,
+            totals: Totals? = nil,
             currency: Stripe.Currency? = nil,
             subscription: Stripe.Expandable<Stripe.Subscription>? = nil,
             customFields: [Field] = []
@@ -60,13 +55,13 @@ extension Stripe.Checkout {
             self.status = status
             self.url = url
             self.metadata = metadata
-            self.paymentStatus = paymentStatus
-            self.paymentLink = paymentLink
-            self.paymentIntent = paymentIntent
+            self.payment = payment
+            self.link = link
+            self.intent = intent
             self.customer = customer
-            self.customerDetails = customerDetails
+            self.details = details
             self.amountTotal = amountTotal
-            self.totalDetails = totalDetails
+            self.totals = totals
             self.currency = currency
             self.subscription = subscription
             self.customFields = customFields
