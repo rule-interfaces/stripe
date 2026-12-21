@@ -156,4 +156,15 @@ extension Stripe.API.Test.Integration {
 
         #expect(recording.calls == [.checkout(.sessions(.retrieve(id: "cs_test_1", expand: [.customer]))), .checkout(.sessions(.list(Stripe.Checkout.Session.Page())))])
     }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a call of a session's retrieve leaves its call as its only trace and answers as the implementation does`() async {
+        let stripe = Stripe.API.holding([.invented(1)])
+        let sessions = Interface.Path<Stripe.API, Stripe.API>.root
+            .appending(Stripe.API.Structure.checkout.self)
+            .appending(Stripe.Checkout.API.Structure.sessions.self)
+
+        #expect(await Stripe.API.Laws.recorded(Stripe.Checkout.Sessions.Retrieve.self, .init(id: "cs_test_1", expand: []), at: sessions, as: stripe))
+        #expect(await Stripe.API.Laws.recorded(Stripe.Checkout.Sessions.Retrieve.self, .init(id: "cs_test_9", expand: []), at: sessions, as: stripe))
+    }
 }

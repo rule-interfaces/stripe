@@ -1,3 +1,4 @@
+import Interface_Test_Support
 public import Stripe
 
 extension Stripe.API {
@@ -18,5 +19,15 @@ extension Stripe.API.Laws {
     ) async -> Bool
     where Head.Input: Copyable, Head.Output: Equatable & Copyable, Head.Failure: Equatable {
         await HTTP.Law.answers(operation, input, at: path, as: implementation)
+    }
+
+    public static func recorded<Head: HTTP.Answered>(
+        _ operation: Head.Type,
+        _ input: Head.Input,
+        at path: Interface.Path<Stripe.API, Head.Owner>,
+        as implementation: Stripe.API
+    ) async -> Bool
+    where Head.Input: Copyable, Head.Output: Equatable & Copyable, Head.Failure: Equatable {
+        await Interface.Laws.recorded(operation, input, at: path, as: implementation)
     }
 }
