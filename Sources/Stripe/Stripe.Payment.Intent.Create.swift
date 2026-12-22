@@ -21,6 +21,9 @@ extension Stripe.Payment.Intent {
         public var method: Stripe.Identifier<Stripe.Payment.Method>?
         public var statementDescriptorSuffix: String?
         public var confirm: Bool?
+        @Named("payment_method_types")
+        @Absent([])
+        public var types: [Stripe.Payment.Method.Kind]
 
         public init(
             amount: Int64,
@@ -31,7 +34,8 @@ extension Stripe.Payment.Intent {
             receiptEmail: Email.Address? = nil,
             method: Stripe.Identifier<Stripe.Payment.Method>? = nil,
             statementDescriptorSuffix: String? = nil,
-            confirm: Bool? = nil
+            confirm: Bool? = nil,
+            types: [Stripe.Payment.Method.Kind] = []
         ) {
             self.amount = amount
             self.currency = currency
@@ -42,6 +46,7 @@ extension Stripe.Payment.Intent {
             self.method = method
             self.statementDescriptorSuffix = statementDescriptorSuffix
             self.confirm = confirm
+            self.types = types
         }
     }
 }

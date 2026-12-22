@@ -68,7 +68,8 @@ extension Stripe.API.Test.Unit {
             receiptEmail: try Email.Address("a@example.com"),
             method: "pm_1",
             statementDescriptorSuffix: "GIFT",
-            confirm: true
+            confirm: true,
+            types: [.card]
         )
         let call = Stripe.API.Call.payment(.intents(.create(create, key: "gift-7")))
         let request = try Stripe.API.router.request(for: call)
@@ -78,7 +79,7 @@ extension Stripe.API.Test.Unit {
         #expect(
             text(request.content)
                 == "amount=2000&currency=eur&customer=cus_1&description=Gift&metadata%5Bgift%5D=true&receipt_email=a%40example.com"
-                + "&payment_method=pm_1&statement_descriptor_suffix=GIFT&confirm=true"
+                + "&payment_method=pm_1&statement_descriptor_suffix=GIFT&confirm=true&payment_method_types%5B0%5D=card"
         )
         #expect(request.headers[Stripe.Idempotency.Key.field].first?.text == "gift-7")
         #expect(try Stripe.API.Laws.reads(call))
