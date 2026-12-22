@@ -83,12 +83,12 @@
                 .init(
                     payment: session.id.description,
                     licensee: [company, session.details?.name].compactMap { $0 }.first { !$0.isEmpty } ?? email,
-                    email: email,
+                    email: Licensing.Email(email),
                     plan: plan,
                     term: term,
                     amount: Cardinal(UInt(clamping: amount)),
                     tax: Cardinal(UInt(clamping: session.totals?.amountTax ?? 0)),
-                    currency: currency.rawValue,
+                    currency: currency.code,
                     subscription: session.subscription?.id.description,
                     test: event.livemode == .test,
                     holder: session.metadata?["holder"],
@@ -111,7 +111,7 @@
                 subscription: subscription.id.description,
                 amount: Cardinal(UInt(clamping: invoice.paid)),
                 tax: Cardinal(UInt(clamping: invoice.paid - (invoice.net ?? invoice.paid))),
-                currency: invoice.currency.rawValue,
+                currency: invoice.currency.code,
                 test: event.livemode == .test
             )
         }

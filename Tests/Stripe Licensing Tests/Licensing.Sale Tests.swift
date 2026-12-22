@@ -73,7 +73,7 @@
             }
             #expect(grant.number == "RC-E5F6G7H8")
             #expect(grant.licensee == "Example B.V.")
-            #expect(grant.email == "buyer@example.com")
+            #expect(grant.email.written == "buyer@example.com")
             #expect(grant.plan == "small")
             #expect(grant.term == .yearly)
             #expect(grant.amount == 605_000)
@@ -90,7 +90,7 @@
                         plan: "small",
                         term: .yearly,
                         amount: 605_000,
-                        currency: "eur",
+                        currency: .eur,
                         since: Self.at(1_800_000_000),
                         payment: grant.payment,
                         subscription: "sub_1",
@@ -219,7 +219,7 @@
                 label: "Licence, small company",
                 term: .yearly,
                 amount: 500_000,
-                currency: "EUR",
+                currency: .eur,
                 paid: "https://rule.codes/licence/thanks?payment=",
                 left: "https://rule.codes/licence"
             )
@@ -259,7 +259,7 @@
                 label: "Licence, small company",
                 term: .once,
                 amount: 2_500_000,
-                currency: "EUR",
+                currency: .eur,
                 paid: "https://rule.codes/licence/thanks?payment=",
                 left: "https://rule.codes/licence",
                 holder: "buyer@example.com"
@@ -274,10 +274,10 @@
                 label: "Licence, small company",
                 term: .once,
                 amount: 2_500_000,
-                currency: "EUR",
+                currency: .eur,
                 paid: "https://rule.codes/licence/thanks?payment=",
                 left: "https://rule.codes/licence",
-                email: "buyer@example.com",
+                email: .init("buyer@example.com"),
                 company: "Example B.V."
             )
             _ = try await sale.checkout.open(purchase: known)
@@ -331,7 +331,7 @@
 
             let pool = Licensing.Pool(percent: 50, packages: [.init(name: "html", weight: 3, creators: [.init(rawValue: "ada")]), .init(name: "json", creators: [.init(rawValue: "grace")])])
             let lines = try await Licensing.Sale.statement(for: .init(rawValue: "ada"), from: Self.at(0), until: Self.at(2_000_000_000), by: pool, mode: .test, in: sale)
-            #expect(lines == [.init(receipt: "in_1", currency: "eur", part: .init(package: "html", creator: .init(rawValue: "ada"), amount: 187_500))])
+            #expect(lines == [.init(receipt: "in_1", currency: .eur, part: .init(package: "html", creator: .init(rawValue: "ada"), amount: 187_500))])
             #expect(try await Licensing.Sale.statement(for: .init(rawValue: "ada"), from: Self.at(0), until: Self.at(2_000_000_000), by: pool, in: sale).isEmpty)
 
             try await sale.grants.depends(payment: "cs_test_once0001", dependencies: ["html"], moment: Self.at(1_800_000_000))

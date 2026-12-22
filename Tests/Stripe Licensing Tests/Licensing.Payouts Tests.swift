@@ -25,7 +25,7 @@
 
         @Test(.timeLimit(.minutes(1))) func `a person's account is opened under the person's key, onboarded on Stripe's page, and ready once it can be paid`() async throws {
             let payouts = try Self.payouts
-            #expect(try await payouts.open(payee: .init(rawValue: "person-7"), email: "ada@example.com") == "acct_test_payee-person-7")
+            #expect(try await payouts.open(payee: .init(rawValue: "person-7"), email: .init("ada@example.com")) == "acct_test_payee-person-7")
             #expect(
                 try await payouts.onboard(account: "acct_new", back: "https://rule.codes/creator", again: "https://rule.codes/creator/again")
                     == "https://connect.stripe.com/setup/e/acct_new"
@@ -68,7 +68,7 @@
                     connect: Stripe.Connect.API(accounts: accounts, links: held.connect.links, transfers: held.connect.transfers)
                 )
             )
-            _ = try await payouts.open(payee: .init(rawValue: "person-7"), email: "ada@example.com")
+            _ = try await payouts.open(payee: .init(rawValue: "person-7"), email: .init("ada@example.com"))
             #expect(await opened.accounts.map(\.account.metadata) == [["payee": "person-7"]])
             #expect(await opened.accounts.map(\.key?.description) == ["payee-person-7"])
         }
@@ -90,7 +90,7 @@
             let january = try Licensing.Payout.Period.month(of: `Licensing.Sale Tests`.at(1_800_000_000))
             let owed = try await Licensing.Sale.payouts(for: Self.ada, in: january, by: pool, mode: .test, in: sale)
             #expect(owed.map(\.amount) == [187_500])
-            #expect(owed.map(\.currency) == ["eur"])
+            #expect(owed.map(\.currency) == [.eur])
             #expect(try await Licensing.Sale.payouts(for: Self.ada, in: try january.previous, by: pool, mode: .test, in: sale).isEmpty)
 
             await #expect(throws: Licensing.Payout.Failure.unready) {
@@ -105,9 +105,9 @@
             let network = HTTP.Client.answered { _ in HTTP.Router.Response(status: .ok) }
             let payouts = Licensing.Payouts.stripe(key: "sk_test\n", over: network)
             let month = try Licensing.Payout.Period.month(of: .init(secondsSinceUnixEpoch: 1_800_000_000))
-            let payout = Licensing.Payout(creator: Self.ada, period: month, currency: "eur", amount: 1, shares: [], test: true)
+            let payout = Licensing.Payout(creator: Self.ada, period: month, currency: .eur, amount: 1, shares: [], test: true)
 
-            await #expect(throws: Licensing.Payout.Failure.unavailable(0)) { try await payouts.open(payee: .init(rawValue: "person-7"), email: "ada@example.com") }
+            await #expect(throws: Licensing.Payout.Failure.unavailable(0)) { try await payouts.open(payee: .init(rawValue: "person-7"), email: .init("ada@example.com")) }
             await #expect(throws: Licensing.Payout.Failure.unavailable(0)) {
                 try await payouts.onboard(account: "acct_new", back: "https://rule.codes/creator", again: "https://rule.codes/creator/again")
             }

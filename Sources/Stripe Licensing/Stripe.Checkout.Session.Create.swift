@@ -1,7 +1,6 @@
 #if Licensing
     import Cardinal
     import Email
-    import IETF_RFC_6531
     import Licensing
     import Stripe
 
@@ -13,17 +12,13 @@
             billingAddress: Stripe.Checkout.Session.Create.Collection,
             managedPayments: Stripe.Checkout.Session.Create.Toggle
         ) {
-            guard let currency = Stripe.Currency(rawValue: purchase.currency),
-                let paid = Licensing.Checkout.address(purchase.paid),
+            guard let paid = Licensing.Checkout.address(purchase.paid),
                 let left = Licensing.Checkout.address(purchase.left)
             else { return nil }
             let email: Email.Address?
             if let written = purchase.email {
-                do throws(IETF.RFC.`6531`.Mailbox.Error) {
-                    email = try Email.Address(written)
-                } catch {
-                    return nil
-                }
+                guard let address = written.address else { return nil }
+                email = address
             } else {
                 email = nil
             }
@@ -41,7 +36,7 @@
                 lineItems: [
                     .init(
                         definition: .init(
-                            currency: currency,
+                            currency: Stripe.Currency(purchase.currency),
                             unitAmount: Swift.Int64(clamping: UInt(purchase.amount)),
                             productData: .init(name: purchase.label, taxCode: taxCode),
                             recurring: yearly ? .init(interval: .year) : nil

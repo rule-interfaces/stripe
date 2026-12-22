@@ -1,7 +1,6 @@
 #if Licensing
     import Cardinal
     import Email
-    import IETF_RFC_6531
     public import HTTP
     public import HTTP_Client
     public import Licensing
@@ -12,12 +11,7 @@
         public static func stripe(_ stripe: Stripe.API) -> Self {
             Self(
                 open: { input throws(Licensing.Payout.Failure) in
-                    let email: Email.Address
-                    do throws(IETF.RFC.`6531`.Mailbox.Error) {
-                        email = try Email.Address(input.email)
-                    } catch {
-                        throw .malformed
-                    }
+                    guard let email = input.email.address else { throw .malformed }
                     let create = Stripe.Account.Create(email: email, metadata: [Self.payee: input.payee.description])
                     do throws(Stripe.Failure) {
                         return try await stripe.connect.accounts.create(create, key: .init("payee-" + input.payee.description)).id.description
@@ -64,10 +58,10 @@
         }
 
         static func pay(_ payout: Licensing.Payout, to account: Swift.String, over stripe: Stripe.API) async throws(Licensing.Payout.Failure) -> Swift.String {
-            guard payout.amount > 0, let currency = Stripe.Currency(rawValue: payout.currency.uppercased()) else { throw .malformed }
+            guard payout.amount > 0 else { throw .malformed }
             let transfer = Stripe.Transfer.Create(
                 amount: Swift.Int64(clamping: UInt(payout.amount)),
-                currency: currency,
+                currency: Stripe.Currency(payout.currency),
                 destination: .init(account),
                 group: "payout-\(payout.period.from.seconds)-\(payout.period.until.seconds)",
                 metadata: [

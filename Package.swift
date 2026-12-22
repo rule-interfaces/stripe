@@ -117,7 +117,6 @@ let package = Package(
                 .target(name: "Stripe HTTP Client"),
                 .product(name: "Licensing", package: "licensing", condition: .when(traits: ["Licensing"])),
                 .product(name: "Email", package: "email", condition: .when(traits: ["Licensing"])),
-                .product(name: "IETF RFC 6531", package: "ietf-rfc-6531", condition: .when(traits: ["Licensing"])),
                 .product(name: "HTTP", package: "http", condition: .when(traits: ["Licensing"])),
                 .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["Licensing"])),
                 .product(name: "HTTP Client Interface", package: "http-client", condition: .when(traits: ["Licensing"])),
