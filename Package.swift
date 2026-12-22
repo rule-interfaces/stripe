@@ -185,7 +185,6 @@ let package = Package(
                 .target(name: "Stripe"),
                 .target(name: "Stripe Test Support"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "Email", package: "email"),
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Client", package: "http-client"),
                 .product(name: "HTTP Router", package: "http-router"),
