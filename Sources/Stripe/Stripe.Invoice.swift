@@ -33,6 +33,7 @@ extension Stripe {
         @Named("invoice_pdf")
         public var pdf: IETF.RFC.`3986`.URI?
         public var confirmationSecret: Confirmation?
+        public var payments: Payments?
 
         public init(
             id: Stripe.Identifier<Invoice>,
@@ -53,7 +54,8 @@ extension Stripe {
             lines: Lines? = nil,
             page: IETF.RFC.`3986`.URI? = nil,
             pdf: IETF.RFC.`3986`.URI? = nil,
-            confirmationSecret: Confirmation? = nil
+            confirmationSecret: Confirmation? = nil,
+            payments: Payments? = nil
         ) {
             self.id = id
             self.paid = paid
@@ -74,6 +76,7 @@ extension Stripe {
             self.page = page
             self.pdf = pdf
             self.confirmationSecret = confirmationSecret
+            self.payments = payments
         }
     }
 }

@@ -47,6 +47,10 @@
                 },
                 read: { input throws(Failure) in
                     try Event(input.delivery, secret: secret, tolerance: tolerance, company: company.key)
+                },
+                settlement: { input throws(Failure) in
+                    guard let stripe else { throw .unavailable(0) }
+                    return try await Settled(input.reference, asking: stripe)
                 }
             )
         }

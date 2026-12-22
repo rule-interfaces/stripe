@@ -4,6 +4,7 @@ public import JSON
 extension Stripe.Invoice {
     @frozen public enum Expansion: String, Hashable, Sendable, CaseIterable {
         case customer
+        case payments
         case confirmation = "confirmation_secret"
     }
 }

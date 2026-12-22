@@ -87,7 +87,7 @@ extension Stripe.API.Test.Unit {
 
     @Test
     func `a payment intent is retrieved by a GET on its own path`() throws {
-        let call = Stripe.API.Call.payment(.intents(.retrieve(id: "pi_1")))
+        let call = Stripe.API.Call.payment(.intents(.retrieve(id: "pi_1", expand: [])))
         let request = try Stripe.API.router.request(for: call)
 
         #expect(request.method == .get)
@@ -172,7 +172,7 @@ extension Stripe.API.Test.Integration {
         #expect(created.amount == 2_000)
         #expect(created.clientSecret == "pi_test_k1_secret_test")
         #expect(try await stripe.payment.intents.create(.init(amount: 2_000, currency: .init(.eur)), key: nil).status == .needsMethod)
-        #expect(try await stripe.payment.intents.retrieve(id: "pi_1") == held)
+        #expect(try await stripe.payment.intents.retrieve(id: "pi_1", expand: []) == held)
         #expect(try await stripe.payment.intents.confirm(id: "pi_1", .init(method: "pm_1")).status == .succeeded)
         await #expect(throws: Stripe.Failure.self) { try await stripe.payment.intents.confirm(id: "pi_1", .init()) }
         await #expect(throws: Stripe.Failure.self) {

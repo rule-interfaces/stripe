@@ -153,6 +153,48 @@
             #expect(try await sale.grants.grant(payment: "cs_test_once0001")?.ended == nil)
         }
 
+        static func settled(fee: Int) -> HTTP.Client {
+            .answered { request in
+                let asked = request.target.reference ?? ""
+                let body =
+                    asked.contains("/v1/invoices/")
+                    ? #"{"id":"in_1","amount_paid":605000,"currency":"eur","payments":{"data":[{"status":"paid","payment":{"type":"payment_intent","payment_intent":"pi_1"}}]}}"#
+                    : #"{"id":"pi_1","latest_charge":{"id":"ch_1","refunded":false,"disputed":false,"currency":"eur","balance_transaction":{"id":"txn_1","fee":\#(fee),"currency":"eur"}}}"#
+                return .init(status: .ok, headers: [], content: [Byte](utf8: body))
+            }
+        }
+
+        static let renewal =
+            #"{"id":"evt_2","type":"invoice.paid","created":1800000000,"livemode":false,"data":{"object":{"id":"in_1","amount_paid":605000,"total_excluding_tax":500000,"currency":"eur","parent":{"subscription_details":{"subscription":"sub_1","metadata":{"sale":"licensing-grant"}}}}}}"#
+
+        @Test func `a payment's fee lowers the creators' share, and a refunded charge lowers the next statement`() async throws {
+            let sale = try await Self.sale(letters: Letters(), stripe: Self.settled(fee: 10_000))
+            guard case .granted(let yearly) = try await sale.receive(Self.delivery(Self.completed())) else {
+                Issue.record("no licence")
+                return
+            }
+            try await sale.grants.depends(payment: yearly.payment, dependencies: ["html"])
+            #expect(try await sale.receive(Self.delivery(Self.renewal)) == .received(true))
+
+            let pool = Licensing.Pool(percent: 50, packages: [.init(name: "html", creators: [.init(rawValue: "ada")])])
+            let creator = Licensing.Creator(rawValue: "ada")
+            let shares = try await Licensing.Sale.statement(for: creator, from: Self.at(0), until: Self.at(2_000_000_000), by: pool, mode: .test, in: sale)
+            #expect(shares.map(\.part.amount) == [245_000])
+
+            let refunded =
+                #"{"id":"evt_5","type":"charge.refunded","created":1800000000,"livemode":false,"data":{"object":{"id":"ch_1","refunded":false,"disputed":false,"payment_intent":"pi_1","amount_refunded":121000,"currency":"eur"}}}"#
+            #expect(try await sale.receive(Self.delivery(refunded, at: 1_800_000_100)) == .refunded(true))
+            #expect(try await sale.receive(Self.delivery(refunded, at: 1_800_000_200)) == .refunded(false))
+            let returned = try await Licensing.Sale.refunds(for: creator, from: Self.at(0), until: Self.at(2_000_000_000), by: pool, mode: .test, in: sale)
+            #expect(returned.map(\.part.amount) == [50_000])
+        }
+
+        @Test func `a payment whose fee cannot be read is reported as unavailable, so that Stripe sends it again`() async throws {
+            let sale = try await Self.sale(letters: Letters())
+            await #expect(throws: Licensing.Sale.Failure.unavailable) { try await sale.receive(Self.delivery(Self.renewal)) }
+            #expect(try await sale.grants.receipts(from: Self.at(0), until: Self.at(2_000_000_000)).isEmpty)
+        }
+
         @Test(.timeLimit(.minutes(1))) func `the payment page is asked of Stripe with the purchase's own price`() async throws {
             actor Asked {
                 var body = ""
@@ -263,7 +305,7 @@
         }
 
         @Test(.timeLimit(.minutes(1))) func `money received is noted once, for a renewal and for a licence paid once, and a statement divides it`() async throws {
-            let sale = try await Self.sale(letters: Letters())
+            let sale = try await Self.sale(letters: Letters(), stripe: Self.settled(fee: 0))
             guard case .granted(let yearly) = try await sale.receive(Self.delivery(Self.completed())) else {
                 Issue.record("no licence")
                 return

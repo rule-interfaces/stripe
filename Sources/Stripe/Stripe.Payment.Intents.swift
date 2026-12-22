@@ -18,7 +18,10 @@ extension Stripe.Payment {
                 key: Stripe.Idempotency.Key?
             ) async throws(Stripe.Failure) -> Stripe.Payment.Intent
 
-            func retrieve(id: Stripe.Identifier<Stripe.Payment.Intent>) async throws(Stripe.Failure) -> Stripe.Payment.Intent
+            func retrieve(
+                id: Stripe.Identifier<Stripe.Payment.Intent>,
+                expand: [Stripe.Payment.Intent.Expansion]
+            ) async throws(Stripe.Failure) -> Stripe.Payment.Intent
         }
     }
 }

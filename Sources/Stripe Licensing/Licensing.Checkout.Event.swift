@@ -43,7 +43,20 @@
                 }
                 self = .ended(subscription: subscription.id.description)
 
-            case .refunded, .disputed, .declined, .settled, .charged, .refused, nil:
+            case .refunded:
+                let charge: Stripe.Charge
+                do throws(JSON.Error) {
+                    charge = try event.object()
+                } catch {
+                    throw .malformed
+                }
+                guard let intent = charge.intent, let returned = charge.amountRefunded, returned > 0 else {
+                    self = .other
+                    return
+                }
+                self = .refunded(intent: intent.description, total: Cardinal(UInt(clamping: returned)), test: event.livemode == .test)
+
+            case .disputed, .declined, .settled, .charged, .refused, nil:
                 self = .other
             }
         }
@@ -79,7 +92,8 @@
                     subscription: session.subscription?.id.description,
                     test: event.livemode == .test,
                     holder: session.metadata?["holder"],
-                    customer: session.customer?.id.description
+                    customer: session.customer?.id.description,
+                    intent: session.intent?.id.description
                 )
             )
         }

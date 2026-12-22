@@ -71,7 +71,7 @@
         }
 
         @Test(.timeLimit(.minutes(1))) func `a month's share is paid once the account is ready, as one transfer per currency under the payout's key`() async throws {
-            let sale = try await `Licensing.Sale Tests`.sale(letters: .init())
+            let sale = try await `Licensing.Sale Tests`.sale(letters: .init(), stripe: `Licensing.Sale Tests`.settled(fee: 0))
             guard case .granted(let yearly) = try await sale.receive(`Licensing.Sale Tests`.delivery(`Licensing.Sale Tests`.completed())) else {
                 Issue.record("no licence")
                 return
