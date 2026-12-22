@@ -56,7 +56,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/command", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/licensing", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
-        .package(url: "https://github.com/rule-codes/sql", branch: "main"),
         .package(url: "https://github.com/rule-codes/sqlite", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/html",
@@ -107,7 +106,6 @@ let package = Package(
                 .target(name: "Stripe"),
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Client", package: "http-client"),
-                .product(name: "HTTP Client Interface", package: "http-client"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
             ]
@@ -198,7 +196,6 @@ let package = Package(
                 .product(name: "Licensing Sale", package: "licensing"),
                 .product(name: "Licensing Schema", package: "licensing"),
                 .product(name: "Licensing Store", package: "licensing"),
-                .product(name: "SQL Migrations", package: "sql"),
                 .product(name: "SQLite", package: "sqlite"),
                 .product(name: "SQLite SQL", package: "sqlite"),
                 .product(name: "Time", package: "time"),
