@@ -1,5 +1,8 @@
 #if Licensing
     import HTTP
+    import HTTP_Client
+    import HTTP_Client_Interface
+    import HTTP_Router
     import Licensing
     import Licensing_Sale
     import Stripe_Licensing
@@ -76,7 +79,7 @@
                 Issue.record("no licence")
                 return
             }
-            try await sale.grants.depends(payment: yearly.payment, dependencies: ["html", "json"])
+            try await sale.grants.depends(payment: yearly.payment, dependencies: ["html", "json"], moment: `Licensing.Sale Tests`.at(1_800_000_000))
             let invoice = """
                 {"id":"evt_2","type":"invoice.paid","created":1800000000,"livemode":false,"data":{"object":{"id":"in_1","amount_paid":605000,"total_excluding_tax":500000,"currency":"eur",\
                 "parent":{"subscription_details":{"subscription":"sub_1","metadata":{"sale":"licensing-grant"}}}}}}
@@ -96,6 +99,20 @@
             let paid = try await Licensing.Sale.pay(Self.ada, to: "acct_ready", in: january, by: pool, mode: .test, over: try Self.payouts, in: sale)
             #expect(paid == [.init(payout: owed[0], reference: "tr_test_payout-ada-1798761600-1801440000-eur-test")])
             #expect(try await Licensing.Sale.pay(.init(rawValue: "linus"), to: "acct_new", in: january, by: pool, mode: .test, over: try Self.payouts, in: sale).isEmpty)
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a key that cannot be sent in a header refuses every call to Stripe`() async throws {
+            let network = HTTP.Client.answered { _ in HTTP.Router.Response(status: .ok) }
+            let payouts = Licensing.Payouts.stripe(key: "sk_test\n", over: network)
+            let month = try Licensing.Payout.Period.month(of: .init(secondsSinceUnixEpoch: 1_800_000_000))
+            let payout = Licensing.Payout(creator: Self.ada, period: month, currency: "eur", amount: 1, shares: [], test: true)
+
+            await #expect(throws: Licensing.Payout.Failure.unavailable(0)) { try await payouts.open(payee: .init(rawValue: "person-7"), email: "ada@example.com") }
+            await #expect(throws: Licensing.Payout.Failure.unavailable(0)) {
+                try await payouts.onboard(account: "acct_new", back: "https://rule.codes/creator", again: "https://rule.codes/creator/again")
+            }
+            await #expect(throws: Licensing.Payout.Failure.unavailable(0)) { try await payouts.ready(account: "acct_ready") }
+            await #expect(throws: Licensing.Payout.Failure.unavailable(0)) { try await payouts.pay(payout: payout, account: "acct_ready") }
         }
     }
 #endif

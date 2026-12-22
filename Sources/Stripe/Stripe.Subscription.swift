@@ -43,7 +43,7 @@ extension Stripe {
 extension Stripe.Subscription {
     public var quantity: Cardinal? {
         guard let items, !items.data.isEmpty else { return nil }
-        return items.data.reduce(Cardinal.zero) { total, item in total + (item.quantity ?? 0) }
+        return items.data.compactMap(\.quantity).reduce(Cardinal.zero, +)
     }
 
     public var periodEnd: Int64? {

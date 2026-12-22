@@ -33,3 +33,6 @@ extension Stripe.Mode: JSON.Coded {
     @inlinable
     public static var coder: Flag { Flag() }
 }
+
+extension Stripe.Mode.Flag: Swift.Equatable {}
+extension Stripe.Mode.Flag: Swift.Hashable {}

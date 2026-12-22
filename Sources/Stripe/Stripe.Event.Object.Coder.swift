@@ -20,3 +20,6 @@ extension Stripe.Event.Object.Coder: JSON.Coding {
         try JSON.coder.serialize(output.json, into: &buffer)
     }
 }
+
+extension Stripe.Event.Object.Coder: Swift.Equatable {}
+extension Stripe.Event.Object.Coder: Swift.Hashable {}

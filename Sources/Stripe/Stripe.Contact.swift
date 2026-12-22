@@ -31,14 +31,6 @@ extension Email.Address {
     }
 }
 
-extension Stripe.Contact: LosslessStringConvertible {
-    public init(_ description: String) {
-        self.init(rawValue: description)
-    }
-
-    public var description: String { rawValue }
-}
-
 extension Stripe.Contact: ExpressibleByStringLiteral {
     public init(stringLiteral value: String) {
         self.init(rawValue: value)

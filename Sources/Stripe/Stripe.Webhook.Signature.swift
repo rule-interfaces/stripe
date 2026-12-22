@@ -65,7 +65,7 @@ extension Stripe.Webhook.Signature: LosslessStringConvertible {
     public init?(_ description: String) {
         var stamp: String?
         var codes: [String] = []
-        var rest = description[...]
+        var rest = Substring(description)
         while !rest.isEmpty {
             let end = rest.firstIndex(of: ",") ?? rest.endIndex
             let part = rest[..<end]

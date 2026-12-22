@@ -16,11 +16,7 @@ extension Stripe.Version: ExpressibleByStringLiteral {
     }
 }
 
-extension Stripe.Version: LosslessStringConvertible {
-    public init(_ description: String) {
-        self.init(rawValue: description)
-    }
-
+extension Stripe.Version: CustomStringConvertible {
     public var description: String { rawValue }
 }
 

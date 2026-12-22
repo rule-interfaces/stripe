@@ -173,7 +173,7 @@
                 Issue.record("no licence")
                 return
             }
-            try await sale.grants.depends(payment: yearly.payment, dependencies: ["html"])
+            try await sale.grants.depends(payment: yearly.payment, dependencies: ["html"], moment: Self.at(1_800_000_000))
             #expect(try await sale.receive(Self.delivery(Self.renewal)) == .received(true))
 
             let pool = Licensing.Pool(percent: 50, packages: [.init(name: "html", creators: [.init(rawValue: "ada")])])
@@ -310,7 +310,7 @@
                 Issue.record("no licence")
                 return
             }
-            try await sale.grants.depends(payment: yearly.payment, dependencies: ["html", "json"])
+            try await sale.grants.depends(payment: yearly.payment, dependencies: ["html", "json"], moment: Self.at(1_800_000_000))
             func paid(_ sale: String) -> String {
                 """
                 {"id":"evt_2","type":"invoice.paid","created":1800000000,"livemode":false,"data":{"object":{"id":"in_1","amount_paid":605000,"total_excluding_tax":500000,"currency":"eur",\
@@ -334,7 +334,7 @@
             #expect(lines == [.init(receipt: "in_1", currency: "eur", part: .init(package: "html", creator: .init(rawValue: "ada"), amount: 187_500))])
             #expect(try await Licensing.Sale.statement(for: .init(rawValue: "ada"), from: Self.at(0), until: Self.at(2_000_000_000), by: pool, in: sale).isEmpty)
 
-            try await sale.grants.depends(payment: "cs_test_once0001", dependencies: ["html"])
+            try await sale.grants.depends(payment: "cs_test_once0001", dependencies: ["html"], moment: Self.at(1_800_000_000))
             let spread = Licensing.Pool(percent: 50, packages: pool.packages, years: 5)
             let year: Int64 = 365 * 86_400
             let first = try await Licensing.Sale.statement(for: .init(rawValue: "ada"), from: Self.at(1_800_000_100), until: Self.at(1_800_000_100 + year), by: spread, mode: .test, in: sale)
@@ -357,6 +357,24 @@
                 in: sale
             )
             #expect(sixth.isEmpty)
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a buyer who gave no name is the licensee by address, and an invoice in the earlier shape still counts`() async throws {
+            let sale = try await Self.sale(letters: .init(), stripe: Self.settled(fee: 0))
+            let unnamed = Self.completed()
+                .replacing(#","name":"A. Buyer""#, with: "")
+                .replacing(#""custom_fields":[{"key":"company","text":{"value":"Example B.V."}}],"#, with: "")
+            guard case .granted(let grant) = try await sale.receive(Self.delivery(unnamed)) else {
+                Issue.record("no licence")
+                return
+            }
+            #expect(grant.licensee == "buyer@example.com")
+
+            let invoice = """
+                {"id":"evt_2","type":"invoice.paid","created":1800000000,"livemode":false,"data":{"object":{"id":"in_1","amount_paid":605000,"currency":"eur",\
+                "subscription":"sub_1","parent":{"subscription_details":{"metadata":{"sale":"licensing-grant"}}}}}}
+                """
+            #expect(try await sale.receive(Self.delivery(invoice)) == .received(true))
         }
     }
 #endif

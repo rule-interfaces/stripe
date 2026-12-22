@@ -11,14 +11,6 @@ extension Stripe.Tax {
     }
 }
 
-extension Stripe.Tax.Code: LosslessStringConvertible {
-    public init(_ description: String) {
-        self.init(rawValue: description)
-    }
-
-    public var description: String { rawValue }
-}
-
 extension Stripe.Tax.Code: ExpressibleByStringLiteral {
     public init(stringLiteral value: String) {
         self.init(rawValue: value)

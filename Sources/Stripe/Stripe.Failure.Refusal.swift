@@ -52,3 +52,6 @@ extension Stripe.Failure.Refusal: Coding {
         buffer.content = text.map(Byte.init(bitPattern:))
     }
 }
+
+extension Stripe.Failure.Refusal: Swift.Equatable {}
+extension Stripe.Failure.Refusal: Swift.Hashable {}
