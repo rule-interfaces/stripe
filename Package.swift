@@ -51,6 +51,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/email", branch: "main", traits: ["JSON", "Form"]),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6531", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-6750", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
         .package(url: "https://github.com/rule-codes/model-context-protocol", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/command", branch: "main", traits: ["Interface"]),
@@ -107,6 +108,7 @@ let package = Package(
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Client", package: "http-client"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 6750", package: "ietf-rfc-6750"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
             ]
         ),

@@ -103,7 +103,7 @@
 
         @Test(.timeLimit(.minutes(1))) func `a key that cannot be sent in a header refuses every call to Stripe`() async throws {
             let network = HTTP.Client.answered { _ in HTTP.Router.Response(status: .ok) }
-            let payouts = Licensing.Payouts.stripe(key: "sk_test\n", over: network)
+            let payouts = Licensing.Payouts.stripe(key: "sk test", over: network)
             let month = try Licensing.Payout.Period.month(of: .init(secondsSinceUnixEpoch: 1_800_000_000))
             let payout = Licensing.Payout(creator: Self.ada, period: month, currency: .eur, amount: 1, shares: [], test: true)
 

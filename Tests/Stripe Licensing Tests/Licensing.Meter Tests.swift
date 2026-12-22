@@ -13,7 +13,7 @@
         @Test(.timeLimit(.minutes(1))) func `a key that cannot be sent in a header refuses every call to Stripe`() async {
             let network = HTTP.Client.answered { _ in HTTP.Router.Response(status: .ok) }
             let meter = Licensing.Meter.stripe(
-                key: "sk_test\n",
+                key: "sk test",
                 secret: "whsec_invented",
                 over: network,
                 billingAddress: .required,
