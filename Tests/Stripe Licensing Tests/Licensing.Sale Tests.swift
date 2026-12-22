@@ -9,6 +9,7 @@
     import Licensing_Store
     import Stripe_Licensing
     import SQLite
+    import SQLite_SQL
     import Stripe
     import Testing
     import Time

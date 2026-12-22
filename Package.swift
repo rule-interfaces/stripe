@@ -199,6 +199,7 @@ let package = Package(
                 .product(name: "Licensing Store", package: "licensing"),
                 .product(name: "SQL Migrations", package: "sql"),
                 .product(name: "SQLite", package: "sqlite"),
+                .product(name: "SQLite SQL", package: "sqlite"),
                 .product(name: "Time", package: "time"),
             ]
         ),
