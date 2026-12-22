@@ -1,10 +1,10 @@
 public import JSON
 
 extension Stripe {
-    @frozen public indirect enum Expandable<Object: JSON.Coded & Identifiable & Hashable & Sendable>: Hashable, Sendable
+    @frozen public enum Expandable<Object: JSON.Coded & Identifiable & Hashable & Sendable>: Hashable, Sendable
     where Object.ID: JSON.Coded & Hashable & Sendable {
         case id(Object.ID)
-        case object(Object)
+        indirect case object(Object)
     }
 }
 

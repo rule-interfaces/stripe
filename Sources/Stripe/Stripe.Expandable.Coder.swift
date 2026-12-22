@@ -16,8 +16,8 @@ extension Stripe.Expandable.Coder: JSON.Coding {
         input.peek() == UInt8(ascii: "\"") ? .id(try Object.ID.coder.parse(&input)) : .object(try Object.coder.parse(&input))
     }
 
-    public func serialize(_ output: borrowing Stripe.Expandable<Object>, into buffer: inout [UInt8]) throws(JSON.Error) {
-        switch copy output {
+    public func serialize(_ output: Stripe.Expandable<Object>, into buffer: inout [UInt8]) throws(JSON.Error) {
+        switch output {
         case .id(let id): try Object.ID.coder.serialize(id, into: &buffer)
         case .object(let object): try Object.coder.serialize(object, into: &buffer)
         }
