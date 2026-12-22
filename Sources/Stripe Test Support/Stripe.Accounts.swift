@@ -7,7 +7,7 @@ extension Stripe.Accounts {
                 let number = input.key?.description ?? "\(accounts.count + 1)"
                 return Stripe.Account(
                     id: Stripe.Identifier("acct_test_" + number),
-                    email: input.account.email,
+                    email: input.account.email.map(Stripe.Contact.init),
                     country: input.account.country,
                     payable: false,
                     submitted: false,

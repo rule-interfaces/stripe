@@ -19,7 +19,7 @@ extension Stripe.API.Test.Unit {
         let page = Stripe.Checkout.Session.Page(
             limit: 100,
             startingAfter: "cs_test_1",
-            customerDetails: .init(email: try Email.Address("a+b@example.com")),
+            customerDetails: .init(email: "a+b@example.com"),
             status: .complete,
             expand: [.init(.charge)]
         )
@@ -191,7 +191,7 @@ extension Stripe.API.Test.Unit {
         #expect(first.amountTotal == 1_500)
         #expect(first.currency?.code == .eur)
         #expect(first.totals?.amountTax == 260)
-        #expect(try first.details == .init(email: Email.Address("a@example.com"), name: "A"))
+        #expect(first.details == .init(email: "a@example.com", name: "A"))
         #expect(first.customFields == [.init(key: "company", text: .init(value: "A BV"))])
         #expect(second.payment == .waived)
         #expect(second.intent?.object?.latestCharge?.object == Stripe.Charge(id: "ch_1", refunded: true, disputed: false))

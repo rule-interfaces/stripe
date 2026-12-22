@@ -128,7 +128,7 @@ extension Stripe.API.Test.Unit {
         #expect(intent.currency?.code == .usd)
         #expect(intent.customer?.id == "cus_1")
         #expect(intent.method?.id == "pm_1")
-        #expect(intent.receiptEmail == (try Email.Address("a@example.com")))
+        #expect(intent.receiptEmail == "a@example.com")
         #expect(intent.statementDescriptorSuffix == "GIFT")
         #expect(intent.metadata == ["gift": "true"])
         #expect(intent.latestCharge == nil)

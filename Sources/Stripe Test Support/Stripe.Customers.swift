@@ -22,7 +22,7 @@ extension Stripe.Customers {
                 let customer = input.customer
                 return Stripe.Customer(
                     id: Stripe.Identifier("cus_test_" + (input.key?.description ?? "1")),
-                    email: customer.email,
+                    email: customer.email.map(Stripe.Contact.init),
                     balance: customer.balance ?? 0,
                     metadata: customer.metadata,
                     invoiceSettings: .init(

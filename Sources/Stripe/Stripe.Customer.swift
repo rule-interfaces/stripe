@@ -1,5 +1,3 @@
-public import Email
-import Email_JSON
 public import JSON
 public import JSON_Macros
 
@@ -7,7 +5,7 @@ extension Stripe {
     @Coded(keys: .snake, nulls: .omitted)
     @frozen public struct Customer: JSON.Coded, Hashable, Sendable, Identifiable {
         public var id: Stripe.Identifier<Customer>
-        public var email: Email.Address?
+        public var email: Stripe.Contact?
         public var name: String?
         public var balance: Int64?
         public var metadata: [String: String]?
@@ -15,7 +13,7 @@ extension Stripe {
 
         public init(
             id: Stripe.Identifier<Customer>,
-            email: Email.Address? = nil,
+            email: Stripe.Contact? = nil,
             name: String? = nil,
             balance: Int64? = nil,
             metadata: [String: String]? = nil,

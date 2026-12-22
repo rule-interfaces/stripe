@@ -1,5 +1,4 @@
 #if Licensing
-    import Email
     import HTTP
     import Licensing
     import Licensing_Sale
@@ -12,7 +11,7 @@
     @Suite struct `Licensing.Payouts Tests` {
         static var payouts: Licensing.Payouts {
             get throws {
-                let address = try Email.Address("ada@example.com")
+                let address: Stripe.Contact = "ada@example.com"
                 let ready = Stripe.Account(id: "acct_ready", email: address, payable: true, submitted: true)
                 let unready = Stripe.Account(id: "acct_new", email: address, payable: false, submitted: false)
                 return .stripe(Stripe.API(sending: Stripe.API.served(.holding([], accounts: [ready, unready]))))

@@ -92,6 +92,7 @@ let package = Package(
                 .product(name: "Email", package: "email"),
                 .product(name: "Email JSON", package: "email"),
                 .product(name: "Email Form", package: "email"),
+                .product(name: "IETF RFC 6531", package: "ietf-rfc-6531"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Coder Macros", package: "coder"),

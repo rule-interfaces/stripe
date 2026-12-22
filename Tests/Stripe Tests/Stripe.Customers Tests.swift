@@ -79,7 +79,7 @@ extension Stripe.API.Test.Unit {
         let customer = try Stripe.Customer.coder.parse(body)
 
         #expect(customer.id == "cus_NffrFeUfNV2Hib")
-        #expect(try customer.email == Email.Address("jennyrosen@example.com"))
+        #expect(customer.email == "jennyrosen@example.com")
         #expect(customer.name == "Jenny Rosen")
         #expect(customer.balance == -500)
         #expect(customer.metadata == ["plan": "year"])
@@ -118,7 +118,7 @@ extension Stripe.API.Test.Unit {
 
     @Test(.timeLimit(.minutes(1)))
     func `the served fake keeps no change but answers a customer, a coupon and a refusal`() async throws {
-        let customer = try Stripe.Customer(id: "cus_1", email: Email.Address("a@example.com"), balance: 100, metadata: ["a": "1"])
+        let customer = Stripe.Customer(id: "cus_1", email: "a@example.com", balance: 100, metadata: ["a": "1"])
         let coupon = Stripe.Coupon(id: "SUMMER25", duration: .once, percent: 25, valid: true)
         let stripe = Stripe.API(sending: Stripe.API.served(.holding([], customers: [customer], coupons: [coupon])))
 

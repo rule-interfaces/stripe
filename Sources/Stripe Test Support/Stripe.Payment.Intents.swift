@@ -33,7 +33,7 @@ extension Stripe.Payment.Intents {
                     description: intent.description,
                     metadata: intent.metadata,
                     method: intent.method.map { .id($0) },
-                    receiptEmail: intent.receiptEmail,
+                    receiptEmail: intent.receiptEmail.map(Stripe.Contact.init),
                     statementDescriptorSuffix: intent.statementDescriptorSuffix,
                     created: 1_765_400_000,
                     livemode: .test

@@ -59,7 +59,7 @@
                 self = .other
                 return
             }
-            guard let email = session.details?.email?.address,
+            guard let email = session.details?.email?.rawValue,
                 let plan = session.metadata?["plan"],
                 let term = session.metadata?["term"].flatMap(Licensing.Grant.Term.init(rawValue:)),
                 let amount = session.amountTotal,
