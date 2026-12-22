@@ -287,19 +287,33 @@
             #expect(counted.map(\.receipt.net) == [500_000, 605_000])
             #expect(counted.map(\.dependencies) == [["html", "json"], []])
 
-            let pool = Licensing.Pool(percent: 50, packages: [.init(name: "html", weight: 3, creators: ["ada"]), .init(name: "json", creators: ["grace"])])
-            let lines = try await Licensing.Sale.statement(for: "ada", from: Self.at(0), until: Self.at(2_000_000_000), by: pool, mode: .test, in: sale)
-            #expect(lines == [.init(receipt: "in_1", currency: "eur", part: .init(package: "html", creator: "ada", amount: 187_500))])
-            #expect(try await Licensing.Sale.statement(for: "ada", from: Self.at(0), until: Self.at(2_000_000_000), by: pool, in: sale).isEmpty)
+            let pool = Licensing.Pool(percent: 50, packages: [.init(name: "html", weight: 3, creators: [.init(rawValue: "ada")]), .init(name: "json", creators: [.init(rawValue: "grace")])])
+            let lines = try await Licensing.Sale.statement(for: .init(rawValue: "ada"), from: Self.at(0), until: Self.at(2_000_000_000), by: pool, mode: .test, in: sale)
+            #expect(lines == [.init(receipt: "in_1", currency: "eur", part: .init(package: "html", creator: .init(rawValue: "ada"), amount: 187_500))])
+            #expect(try await Licensing.Sale.statement(for: .init(rawValue: "ada"), from: Self.at(0), until: Self.at(2_000_000_000), by: pool, in: sale).isEmpty)
 
             try await sale.grants.depends(payment: "cs_test_once0001", dependencies: ["html"])
             let spread = Licensing.Pool(percent: 50, packages: pool.packages, years: 5)
             let year: Int64 = 365 * 86_400
-            let first = try await Licensing.Sale.statement(for: "ada", from: Self.at(1_800_000_100), until: Self.at(1_800_000_100 + year), by: spread, mode: .test, in: sale)
+            let first = try await Licensing.Sale.statement(for: .init(rawValue: "ada"), from: Self.at(1_800_000_100), until: Self.at(1_800_000_100 + year), by: spread, mode: .test, in: sale)
             #expect(first.map(\.part.amount) == [60_500])
-            let third = try await Licensing.Sale.statement(for: "ada", from: Self.at(1_800_000_100 + 2 * year), until: Self.at(1_800_000_100 + 3 * year), by: spread, mode: .test, in: sale)
+            let third = try await Licensing.Sale.statement(
+                for: .init(rawValue: "ada"),
+                from: Self.at(1_800_000_100 + 2 * year),
+                until: Self.at(1_800_000_100 + 3 * year),
+                by: spread,
+                mode: .test,
+                in: sale
+            )
             #expect(third.map(\.part.amount) == [60_500])
-            let sixth = try await Licensing.Sale.statement(for: "ada", from: Self.at(1_800_000_100 + 5 * year), until: Self.at(1_800_000_100 + 6 * year), by: spread, mode: .test, in: sale)
+            let sixth = try await Licensing.Sale.statement(
+                for: .init(rawValue: "ada"),
+                from: Self.at(1_800_000_100 + 5 * year),
+                until: Self.at(1_800_000_100 + 6 * year),
+                by: spread,
+                mode: .test,
+                in: sale
+            )
             #expect(sixth.isEmpty)
         }
     }

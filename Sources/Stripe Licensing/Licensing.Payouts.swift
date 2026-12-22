@@ -18,9 +18,9 @@
                     } catch {
                         throw .malformed
                     }
-                    let create = Stripe.Account.Create(email: email, metadata: [Self.creator: input.creator])
+                    let create = Stripe.Account.Create(email: email, metadata: [Self.payee: input.payee.description])
                     do throws(Stripe.Failure) {
-                        return try await stripe.connect.accounts.create(create, key: .init("creator-" + input.creator)).id.description
+                        return try await stripe.connect.accounts.create(create, key: .init("payee-" + input.payee.description)).id.description
                     } catch {
                         throw Licensing.Payout.Failure(error)
                     }
@@ -71,7 +71,7 @@
                 destination: .init(account),
                 group: "payout-\(payout.period.from.seconds)-\(payout.period.until.seconds)",
                 metadata: [
-                    Self.creator: payout.creator,
+                    Self.creator: payout.creator.description,
                     "from": "\(payout.period.from.seconds)",
                     "until": "\(payout.period.until.seconds)",
                     "receipts": "\(Swift.Set(payout.shares.map(\.receipt)).count)",
@@ -85,5 +85,6 @@
         }
 
         static let creator = "creator"
+        static let payee = "payee"
     }
 #endif
