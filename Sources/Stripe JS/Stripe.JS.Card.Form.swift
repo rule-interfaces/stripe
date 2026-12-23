@@ -23,11 +23,11 @@
             HTML.form {
                 HTML.div { HTML.Empty() }
                     .attribute(Stripe.JS.Card.Hook.mount, "")
-                HTML.Tag.Element(for: HTML.Input.Element.self) { HTML.Empty() }
+                HTML.Tag.Element(for: WHATWG.HTML.Input.Element.self) { HTML.Empty() }
                     .attribute("type", "hidden")
                     .attribute("name", card.field)
                 if let field = card.mode.field {
-                    HTML.Tag.Element(for: HTML.Input.Element.self) { HTML.Empty() }
+                    HTML.Tag.Element(for: WHATWG.HTML.Input.Element.self) { HTML.Empty() }
                         .attribute("type", "hidden")
                         .attribute("name", field)
                 }
