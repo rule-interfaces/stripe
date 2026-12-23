@@ -53,7 +53,7 @@ extension Stripe.API.Test.Unit {
         let method = try Stripe.Payment.Method.coder.parse(body)
 
         #expect(method.id == "pm_1Q0PsIJvEswIDl0MpqL0rXjD")
-        #expect(method.card == .init(brand: .visa, last4: "4242", month: 8, year: 2_026))
+        #expect(method.card == .init(brand: .visa, last4: "4242", month: 8, year: 2_026, country: "US"))
         #expect(method.customer == "cus_1")
     }
 

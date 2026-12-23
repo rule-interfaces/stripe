@@ -39,7 +39,7 @@
                     return stripe.confirmCardPayment(a["client_secret"]).then((c) => {
                       if (c.error) { fail(c.error.message); return; }
                       const intent = named(at("data-stripe-card-intent"));
-                      if (intent) intent.value = (c.paymentIntent && c.paymentIntent.id) || a["id"] || "";
+                      if (intent) intent.value = a["id"] || (c.paymentIntent && c.paymentIntent.id) || "";
                       send();
                     });
                   }
