@@ -94,10 +94,10 @@ extension Stripe.API.Test.Unit {
 
     @Test
     func `a subscription is retrieved by its id`() throws {
-        let call = Stripe.API.Call.subscriptions(.retrieve(id: "sub_1"))
+        let call = Stripe.API.Call.subscriptions(.retrieve(id: "sub_1", expand: [.discounts]))
         let request = try Stripe.API.router.request(for: call)
 
-        #expect(request.target.reference == "/v1/subscriptions/sub_1")
+        #expect(request.target.reference == "/v1/subscriptions/sub_1?expand%5B0%5D=discounts")
         #expect(try Stripe.API.Laws.reads(call))
     }
 }
@@ -108,9 +108,9 @@ extension Stripe.API.Test.Integration {
         let held = Stripe.Subscription(id: "sub_1", status: .overdue)
         let stripe = Stripe.API(sending: Stripe.API.served(.holding([], subscriptions: [held])))
 
-        #expect(try await stripe.subscriptions.retrieve(id: "sub_1") == held)
+        #expect(try await stripe.subscriptions.retrieve(id: "sub_1", expand: []) == held)
         await #expect(throws: Stripe.Failure.refused(.missing("sub_9", kind: "subscription"), .notFound)) {
-            try await stripe.subscriptions.retrieve(id: "sub_9")
+            try await stripe.subscriptions.retrieve(id: "sub_9", expand: [])
         }
     }
 

@@ -20,7 +20,10 @@ extension Stripe {
 
             func cancel(id: Stripe.Identifier<Stripe.Subscription>) async throws(Stripe.Failure) -> Stripe.Subscription
 
-            func retrieve(id: Stripe.Identifier<Stripe.Subscription>) async throws(Stripe.Failure) -> Stripe.Subscription
+            func retrieve(
+                id: Stripe.Identifier<Stripe.Subscription>,
+                expand: [Stripe.Subscription.Expansion]
+            ) async throws(Stripe.Failure) -> Stripe.Subscription
         }
     }
 }

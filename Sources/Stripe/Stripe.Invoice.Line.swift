@@ -12,6 +12,8 @@ extension Stripe.Invoice {
         public var quantity: Cardinal?
         public var period: Period?
         public var pricing: Pricing?
+        public var subscription: Stripe.Expandable<Stripe.Subscription>?
+        public var parent: Parent?
 
         public init(
             id: Stripe.Identifier<Line>,
@@ -20,7 +22,9 @@ extension Stripe.Invoice {
             description: String? = nil,
             quantity: Cardinal? = nil,
             period: Period? = nil,
-            pricing: Pricing? = nil
+            pricing: Pricing? = nil,
+            subscription: Stripe.Expandable<Stripe.Subscription>? = nil,
+            parent: Parent? = nil
         ) {
             self.id = id
             self.amount = amount
@@ -29,6 +33,8 @@ extension Stripe.Invoice {
             self.quantity = quantity
             self.period = period
             self.pricing = pricing
+            self.subscription = subscription
+            self.parent = parent
         }
     }
 }

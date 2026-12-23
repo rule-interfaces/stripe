@@ -136,6 +136,7 @@ extension Stripe.API.Test.Unit {
         #expect(invoice.confirmationSecret == nil)
         #expect(invoice.parent?.subscriptionDetails?.subscription?.id == "sub_1R3")
         #expect(line.amount == 3_600)
+        #expect(line.parent?.subscriptionItemDetails?.subscription?.id == "sub_1R3")
         #expect(line.quantity == 3)
         #expect(line.period == .init(start: 1_743_465_600, end: 1_746_057_600))
         #expect(line.pricing?.priceDetails?.price == "price_seat")
