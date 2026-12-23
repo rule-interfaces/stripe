@@ -2,6 +2,7 @@ import Email
 import HTTP
 import HTTP_Router
 import IETF_RFC_3986
+import ISO_3166
 import JSON
 import Stripe
 import Stripe_Test_Support
@@ -53,7 +54,7 @@ extension Stripe.API.Test.Unit {
         let method = try Stripe.Payment.Method.coder.parse(body)
 
         #expect(method.id == "pm_1Q0PsIJvEswIDl0MpqL0rXjD")
-        #expect(method.card == .init(brand: .visa, last4: "4242", month: 8, year: 2_026, country: "US"))
+        #expect(try method.card == .init(brand: .visa, last4: "4242", month: 8, year: 2_026, country: ISO.`3166`.Territory("US")))
         #expect(method.customer == "cus_1")
     }
 
