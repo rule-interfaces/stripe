@@ -201,7 +201,7 @@
                 var authorization: String?
                 func note(_ request: IETF.RFC.`9110`.Message.Request<[Byte]>) {
                     body = String(decoding: (request.content ?? []).map(\.bitPattern), as: UTF8.self)
-                    authorization = request.headers[.authorization].first?.rawValue
+                    authorization = request.headers[.authorization].first?.text
                 }
             }
             let asked = Asked()
