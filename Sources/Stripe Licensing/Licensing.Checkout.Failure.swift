@@ -1,4 +1,8 @@
 #if Licensing
+    #if Shop
+        import Either
+        import Operation_Walk
+    #endif
     import Licensing
     import Stripe
 
@@ -10,5 +14,14 @@
             case .unreadable: self = .malformed
             }
         }
+
+        #if Shop
+            init(_ failure: Either<Stripe.Failure, Operation.Walk.Error>) {
+                switch failure {
+                case .left(let failure): self.init(failure)
+                case .right: self = .malformed
+                }
+            }
+        #endif
     }
 #endif

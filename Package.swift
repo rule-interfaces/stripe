@@ -27,6 +27,10 @@ let package = Package(
             enabledTraits: ["HTTPClient"]
         ),
         .trait(
+            name: "Shop",
+            description: "With Licensing, Stripe Licensing answers the purchases of Licensing Shop from Checkout Sessions and their webhook"
+        ),
+        .trait(
             name: "JS",
             description: "Stripe JS: a card form of Stripe.js on a page, with its script and the script element for js.stripe.com/v3"
         ),
@@ -61,7 +65,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
         .package(url: "https://github.com/rule-codes/model-context-protocol", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/command", branch: "main", traits: ["Interface"]),
-        .package(url: "https://github.com/rule-codes/licensing", branch: "main"),
+        .package(url: "https://github.com/rule-codes/licensing", branch: "main", traits: [.defaults, .trait(name: "Shop", condition: .when(traits: ["Shop"]))]),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/sqlite", branch: "main"),
         .package(
@@ -143,6 +147,9 @@ let package = Package(
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["Licensing"])),
                 .product(name: "Time", package: "time", condition: .when(traits: ["Licensing"])),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Licensing"])),
+                .product(name: "Either", package: "either", condition: .when(traits: ["Shop"])),
+                .product(name: "Licensing Shop", package: "licensing", condition: .when(traits: ["Shop"])),
+                .product(name: "Operation Walk", package: "operation", condition: .when(traits: ["Shop"])),
             ]
         ),
         .target(
@@ -228,6 +235,7 @@ let package = Package(
                 .product(name: "Licensing", package: "licensing", condition: .when(traits: ["Licensing"])),
                 .product(name: "Licensing Sale", package: "licensing", condition: .when(traits: ["Licensing"])),
                 .product(name: "Licensing Schema", package: "licensing", condition: .when(traits: ["Licensing"])),
+                .product(name: "Licensing Shop", package: "licensing", condition: .when(traits: ["Shop"])),
                 .product(name: "Licensing Store", package: "licensing", condition: .when(traits: ["Licensing"])),
                 .product(name: "SQLite", package: "sqlite", condition: .when(traits: ["Licensing"])),
                 .product(name: "SQLite SQL", package: "sqlite", condition: .when(traits: ["Licensing"])),
