@@ -17,6 +17,7 @@ let package = Package(
         .library(name: "Stripe Test Support", targets: ["Stripe Test Support"]),
         .library(name: "Stripe Licensing", targets: ["Stripe Licensing"]),
         .library(name: "Stripe JS", targets: ["Stripe JS"]),
+        .library(name: "Stripe Traffic", targets: ["Stripe Traffic"]),
     ],
     traits: [
         .trait(name: "HTTPClient", description: "Stripe HTTP Client: the origin, the bearer key and the version header over http-client"),
@@ -28,6 +29,11 @@ let package = Package(
         .trait(
             name: "JS",
             description: "Stripe JS: a card form of Stripe.js on a page, with its script and the script element for js.stripe.com/v3"
+        ),
+        .trait(
+            name: "Traffic",
+            description: "Stripe Traffic: a product's checkouts, sales, refunds and fees for traffic, from Checkout Sessions and balance transactions",
+            enabledTraits: ["HTTPClient"]
         ),
     ],
     dependencies: [
@@ -64,6 +70,15 @@ let package = Package(
             traits: [.trait(name: "Site", condition: .when(traits: ["JS"]))]
         ),
         .package(url: "https://github.com/rule-codes/whatwg-html", branch: "main"),
+        .package(url: "https://github.com/rule-codes/either", branch: "main"),
+        .package(
+            url: "https://github.com/rule-codes/traffic",
+            branch: "main",
+            traits: [.trait(name: "PostgreSQL", condition: .when(traits: ["Traffic"]))]
+        ),
+        .package(url: "https://github.com/rule-codes/postgresql", branch: "main", traits: ["Socket"]),
+        .package(url: "https://github.com/rule-codes/iso-9075-2", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-9075-3", branch: "main", traits: ["Interface"]),
     ],
     targets: [
         .target(
@@ -139,6 +154,23 @@ let package = Package(
             ]
         ),
         .target(
+            name: "Stripe Traffic",
+            dependencies: [
+                .target(name: "Stripe"),
+                .target(name: "Stripe HTTP Client"),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Traffic"])),
+                .product(name: "Either", package: "either", condition: .when(traits: ["Traffic"])),
+                .product(name: "HTTP", package: "http", condition: .when(traits: ["Traffic"])),
+                .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["Traffic"])),
+                .product(name: "HTTP Client Interface", package: "http-client", condition: .when(traits: ["Traffic"])),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["Traffic"])),
+                .product(name: "ISO 4217", package: "iso-4217", condition: .when(traits: ["Traffic"])),
+                .product(name: "Operation Walk", package: "operation", condition: .when(traits: ["Traffic"])),
+                .product(name: "Time", package: "time", condition: .when(traits: ["Traffic"])),
+                .product(name: "Traffic", package: "traffic", condition: .when(traits: ["Traffic"])),
+            ]
+        ),
+        .target(
             name: "Stripe Test Support",
             dependencies: [
                 .target(name: "Stripe"),
@@ -200,6 +232,25 @@ let package = Package(
                 .product(name: "SQLite", package: "sqlite", condition: .when(traits: ["Licensing"])),
                 .product(name: "SQLite SQL", package: "sqlite", condition: .when(traits: ["Licensing"])),
                 .product(name: "Time", package: "time", condition: .when(traits: ["Licensing"])),
+            ]
+        ),
+        .testTarget(
+            name: "Stripe Traffic Tests",
+            dependencies: [
+                .target(name: "Stripe Traffic"),
+                .target(name: "Stripe"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Traffic"])),
+                .product(name: "HTTP", package: "http", condition: .when(traits: ["Traffic"])),
+                .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["Traffic"])),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["Traffic"])),
+                .product(name: "ISO 9075-2", package: "iso-9075-2", condition: .when(traits: ["Traffic"])),
+                .product(name: "ISO 9075-3", package: "iso-9075-3", condition: .when(traits: ["Traffic"])),
+                .product(name: "Operation Walk", package: "operation", condition: .when(traits: ["Traffic"])),
+                .product(name: "PostgreSQL", package: "postgresql", condition: .when(traits: ["Traffic"])),
+                .product(name: "PostgreSQL SQL", package: "postgresql", condition: .when(traits: ["Traffic"])),
+                .product(name: "PostgreSQL Test Support", package: "postgresql", condition: .when(traits: ["Traffic"])),
+                .product(name: "Traffic", package: "traffic", condition: .when(traits: ["Traffic"])),
+                .product(name: "Traffic PostgreSQL", package: "traffic", condition: .when(traits: ["Traffic"])),
             ]
         ),
     ],

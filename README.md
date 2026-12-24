@@ -14,6 +14,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Stripe Test Support", package: "stripe")`
 - `.product(name: "Stripe Licensing", package: "stripe")`
 - `.product(name: "Stripe JS", package: "stripe")`
+- `.product(name: "Stripe Traffic", package: "stripe")`
 
 ## Products
 
@@ -22,12 +23,14 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Stripe Test Support` (library)
 - `Stripe Licensing` (library)
 - `Stripe JS` (library)
+- `Stripe Traffic` (library)
 
 ## Traits
 
 - `HTTPClient`
 - `Licensing`
 - `JS`
+- `Traffic`
 
 ## Platforms
 
@@ -252,6 +255,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Stripe.JS.Card.Mode` (enum)
 - `Stripe.JS.Card.Script` (enum)
 - `Stripe.JS.Element` (struct)
+
+### Stripe_Traffic
+
+- `Stripe.Sales` (struct)
 
 ### Stripe_Test_Support
 

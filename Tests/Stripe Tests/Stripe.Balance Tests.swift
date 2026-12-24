@@ -57,7 +57,7 @@ struct `Stripe.Balance Tests` {
             list.data.dropFirst().first?.source
                 == .refund(.init(id: "re_1", status: .succeeded, paymentIntent: .id("pi_1"), charge: .id("ch_1")))
         )
-        #expect(list.data.dropFirst(2).first?.source == .dispute(.init(id: "dp_1", paymentIntent: .id("pi_1"))))
+        #expect(list.data.dropFirst(2).first?.source == .dispute(.init(id: "dp_1", paymentIntent: .id("pi_1"), charge: .id("ch_1"))))
         #expect(list.data.dropFirst(3).first?.source == .other("po_1", object: "payout"))
         #expect(list.data.last?.source == .id("py_1"))
     }
