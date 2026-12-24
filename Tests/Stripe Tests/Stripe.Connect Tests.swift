@@ -4,7 +4,7 @@ import HTTP_Router
 import HTTP_Router_Interface
 import IETF_RFC_3986
 import IETF_RFC_9110
-import ISO_3166
+import ISO_3166_2
 import Interface
 import JSON
 import Stripe
@@ -73,7 +73,7 @@ extension Stripe.API.Test.Unit {
         let account = try Stripe.Account.coder.parse(
             #"{"id":"acct_1","object":"account","email":"ada@example.com","country":"NL","payouts_enabled":true,"details_submitted":true,"metadata":{}}"#
         )
-        #expect(try account == Stripe.Account(id: "acct_1", email: "ada@example.com", country: ISO.`3166`.Territory("NL"), payable: true, submitted: true, metadata: [:]))
+        #expect(try account == Stripe.Account(id: "acct_1", email: "ada@example.com", country: ISO.`3166`.`2`.Territory("NL"), payable: true, submitted: true, metadata: [:]))
 
         let transfer = try Stripe.Transfer.coder.parse(
             #"{"id":"tr_1","object":"transfer","amount":1250,"currency":"eur","destination":"acct_1","transfer_group":"payout-2026-11","created":1765400000,"livemode":false,"reversed":false,"metadata":{"creator":"ada"}}"#
