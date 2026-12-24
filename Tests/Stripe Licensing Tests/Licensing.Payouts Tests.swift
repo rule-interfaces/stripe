@@ -65,6 +65,7 @@
                     invoices: held.invoices,
                     refunds: held.refunds,
                     disputes: held.disputes,
+                    balance: held.balance,
                     connect: Stripe.Connect.API(accounts: accounts, links: held.connect.links, transfers: held.connect.transfers)
                 )
             )

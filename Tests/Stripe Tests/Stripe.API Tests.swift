@@ -79,7 +79,7 @@ extension Stripe.API.Test.Unit {
                 "billing_portal_sessions_create", "billing_meter_events_create",
                 "subscriptions_update", "subscriptions_create", "subscriptions_cancel", "subscriptions_retrieve", "prices_list",
                 "invoices_list", "invoices_retrieve", "invoices_preview", "invoices_pay",
-                "refunds_list", "disputes_list",
+                "refunds_list", "disputes_list", "balance_transactions_list",
                 "connect_accounts_create", "connect_accounts_retrieve", "connect_links_create", "connect_transfers_create",
             ]
         )

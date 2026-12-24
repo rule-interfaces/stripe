@@ -16,6 +16,7 @@ extension Stripe {
             var invoices: Stripe.Invoices { get }
             var refunds: Stripe.Refunds { get }
             var disputes: Stripe.Disputes { get }
+            var balance: Stripe.Balance.API { get }
             var connect: Stripe.Connect.API { get }
         }
     }

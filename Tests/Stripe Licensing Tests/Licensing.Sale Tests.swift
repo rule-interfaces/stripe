@@ -159,7 +159,7 @@
                 let body =
                     asked.contains("/v1/invoices/")
                     ? #"{"id":"in_1","amount_paid":605000,"currency":"eur","payments":{"data":[{"status":"paid","payment":{"type":"payment_intent","payment_intent":"pi_1"}}]}}"#
-                    : #"{"id":"pi_1","latest_charge":{"id":"ch_1","refunded":false,"disputed":false,"currency":"eur","balance_transaction":{"id":"txn_1","fee":\#(fee),"currency":"eur"}}}"#
+                    : #"{"id":"pi_1","latest_charge":{"id":"ch_1","refunded":false,"disputed":false,"currency":"eur","balance_transaction":{"id":"txn_1","type":"charge","amount":605000,"fee":\#(fee),"net":\#(605000 - fee),"currency":"eur","created":1800000000}}}"#
                 return .init(status: .ok, headers: [], content: [Byte](utf8: body))
             }
         }

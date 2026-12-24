@@ -12,6 +12,8 @@ extension Stripe.Checkout {
         public var status: Status?
         public var url: IETF.RFC.`3986`.URI?
         public var metadata: [String: String]?
+        @Named("client_reference_id")
+        public var reference: String?
         @Named("payment_status")
         public var payment: Paid?
         @Named("payment_link")
@@ -37,6 +39,7 @@ extension Stripe.Checkout {
             status: Status?,
             url: IETF.RFC.`3986`.URI?,
             metadata: [String: String]?,
+            reference: String? = nil,
             payment: Paid? = nil,
             link: Stripe.Expandable<Stripe.Payment.Link>? = nil,
             intent: Stripe.Expandable<Stripe.Payment.Intent>? = nil,
@@ -55,6 +58,7 @@ extension Stripe.Checkout {
             self.status = status
             self.url = url
             self.metadata = metadata
+            self.reference = reference
             self.payment = payment
             self.link = link
             self.intent = intent
