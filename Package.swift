@@ -44,7 +44,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/form", branch: "main", traits: ["Macros", "ISO_3166", "ISO_4217", "IETF_RFC_3986"]),
         .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Macros", "Syntax"]),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-2104", branch: "main"),
+        .package(url: "https://github.com/rule-codes/signature", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-3166-2", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
@@ -97,7 +97,8 @@ let package = Package(
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Coder Macros", package: "coder"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "IETF RFC 2104", package: "ietf-rfc-2104"),
+                .product(name: "Signature", package: "signature"),
+                .product(name: "Signature Timestamped", package: "signature"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
             ]
         ),

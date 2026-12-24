@@ -86,4 +86,25 @@ extension Stripe.Webhook.Test.Unit {
         #expect(signature.codes.count == 2)
         try signature.verify(Self.body, secret: "whsec_invented", at: 1_800_000_000)
     }
+
+    @Test
+    func `a signature made before the signing moved to the signature package still verifies`() throws {
+        let pinned = "t=1800000000,v1=54b406f0e6d958437ae2c490072e9ce0741a272df5cf4fabeb17ad330af70323"
+        let body = Array(#"{"id":"evt_pinned","amount":100}"#.utf8)
+
+        #expect(Stripe.Webhook.Signature(of: body, stamp: "1800000000", secret: "whsec_pinned").description == pinned)
+        try Stripe.Webhook.Signature(header: pinned).verify(body, secret: "whsec_pinned", at: 1_800_000_000)
+    }
+
+    @Test
+    func `a code that is shortened or in capitals does not verify`() throws {
+        let code = Stripe.Webhook.Signature(of: Self.body, stamp: "1800000000", secret: "whsec_invented").codes[0]
+
+        for other in [String(code.prefix(32)), code.uppercased(), code + "00", "0x" + code, " "] {
+            let signature = Stripe.Webhook.Signature(stamp: "1800000000", codes: [other])
+            #expect(throws: Stripe.Webhook.Failure.mismatch) {
+                try signature.verify(Self.body, secret: "whsec_invented", at: 1_800_000_000)
+            }
+        }
+    }
 }
