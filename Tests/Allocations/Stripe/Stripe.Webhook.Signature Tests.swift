@@ -33,8 +33,8 @@
 
         @Test
         func `Stripe.Webhook.Signature.verify(_:secret:at:tolerance:) signs the body`() {
-            // CEILING: signing the body as above.
-            Self.record("Stripe.Webhook.Signature.verify(_:secret:at:tolerance:)", expected: 7) {
+            // CEILING: the signed message and the key make bytes; signature's shared check decodes each code from hex and compares its canonical spelling before the keyed hash.
+            Self.record("Stripe.Webhook.Signature.verify(_:secret:at:tolerance:)", expected: 8) {
                 do throws(Stripe.Webhook.Failure) { try Self.signature.verify(Self.body, secret: Self.secret, at: 1_800_000_000) } catch {}
             }
         }

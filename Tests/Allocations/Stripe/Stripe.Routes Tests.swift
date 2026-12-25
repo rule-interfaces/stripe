@@ -24,6 +24,12 @@
         }
 
         @Test
+        func `Stripe.Balance.Transactions.List.route builds its route`() {
+            // CEILING: HTTP.Route keeps the route in one closure context, and each literal path part keeps its bytes.
+            Self.record("Stripe.Balance.Transactions.List.route", expected: 3) { Benchmark.consume(Stripe.Balance.Transactions.List.route) }
+        }
+
+        @Test
         func `Stripe.Billing.Meter.Events.Create.route builds its route`() {
             // CEILING: HTTP.Route keeps the route in one closure context, and each literal path part keeps its bytes.
             Self.record("Stripe.Billing.Meter.Events.Create.route", expected: 2) { Benchmark.consume(Stripe.Billing.Meter.Events.Create.route) }

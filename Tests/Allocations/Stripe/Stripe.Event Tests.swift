@@ -12,6 +12,7 @@
         static let chargeEvent: Stripe.Event? = {
             do throws(Stripe.Webhook.Failure) { return try Stripe.Event(chargeEventBody) } catch { return nil }
         }()
+        static let chargeSource = Stripe.Balance.Transaction.Source.charge(Stripe.Charge(id: "ch_1", refunded: false, disputed: false))
         static let emptyJSON: JSON = .object([])
         static let emptyObject = Stripe.Event.Object(emptyJSON)
         static let emptyObjectText: [Byte] = Array("{}".utf8).map(Byte.init(bitPattern:))
@@ -47,6 +48,16 @@
             Self.record("Stripe.Event.Object.Coder.serialize(_:into:)", expected: 1) {
                 var buffer: [UInt8] = []
                 do throws(JSON.Error) { try Stripe.Event.Object.coder.serialize(Self.emptyObject, into: &buffer) } catch {}
+                Benchmark.consume(buffer)
+            }
+        }
+
+        @Test
+        func `Stripe.Balance.Transaction.Source.Coder.serialize(_:into:) writes the source`() {
+            // CEILING: the buffer grows as the charge's text is written into it, and again for the object member put in front.
+            Self.record("Stripe.Balance.Transaction.Source.Coder.serialize(_:into:)", expected: 4) {
+                var buffer: [UInt8] = []
+                do throws(JSON.Error) { try Stripe.Balance.Transaction.Source.coder.serialize(Self.chargeSource, into: &buffer) } catch {}
                 Benchmark.consume(buffer)
             }
         }

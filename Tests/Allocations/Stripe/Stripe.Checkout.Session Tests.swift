@@ -15,10 +15,10 @@
 
         @Test
         func
-            `Stripe.Checkout.Session.init(id:created:livemode:mode:status:url:metadata:payment:link:intent:customer:details:amountTotal:totals:currency:subscription:customFields:) keeps the session`()
+            `Stripe.Checkout.Session.init(id:created:livemode:mode:status:url:metadata:reference:payment:link:intent:customer:details:amountTotal:totals:currency:subscription:customFields:) keeps the session`()
         {
             Self.record(
-                "Stripe.Checkout.Session.init(id:created:livemode:mode:status:url:metadata:payment:link:intent:customer:details:amountTotal:totals:currency:subscription:customFields:)",
+                "Stripe.Checkout.Session.init(id:created:livemode:mode:status:url:metadata:reference:payment:link:intent:customer:details:amountTotal:totals:currency:subscription:customFields:)",
                 expected: 0
             ) {
                 Benchmark.consume(
@@ -109,8 +109,12 @@
         }
 
         @Test
-        func `Stripe.Invoice.init(id:paid:currency:net:subscription:parent:details:) keeps the invoice`() {
-            Self.record("Stripe.Invoice.init(id:paid:currency:net:subscription:parent:details:)", expected: 0) {
+        func `Stripe.Invoice.init(id:paid:currency:net:subscription:parent:details:customer:number:status:total:due:created:start:end:lines:page:pdf:confirmationSecret:payments:) keeps the invoice`()
+        {
+            Self.record(
+                "Stripe.Invoice.init(id:paid:currency:net:subscription:parent:details:customer:number:status:total:due:created:start:end:lines:page:pdf:confirmationSecret:payments:)",
+                expected: 0
+            ) {
                 Benchmark.consume(Stripe.Invoice(id: "in_1", paid: 12_100, currency: Self.euro, subscription: .id("sub_1")))
             }
         }

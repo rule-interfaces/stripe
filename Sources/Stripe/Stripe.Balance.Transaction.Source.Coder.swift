@@ -34,8 +34,8 @@ extension Stripe.Balance.Transaction.Source.Coder: JSON.Coding {
     }
 
     public func serialize(_ output: Stripe.Balance.Transaction.Source, into buffer: inout [UInt8]) throws(JSON.Error) {
-        var members: [UInt8] = []
-        let object: String
+        let start = buffer.count
+        let member: Swift.String
         switch output {
         case .id(let id):
             return try Stripe.Identifier<Stripe.Balance.Transaction.Source>.coder.serialize(id, into: &buffer)
@@ -48,19 +48,18 @@ extension Stripe.Balance.Transaction.Source.Coder: JSON.Coding {
             return buffer.append(UInt8(ascii: "}"))
 
         case .charge(let charge):
-            object = "charge"
-            try Stripe.Charge.coder.serialize(charge, into: &members)
+            member = "\"object\":\"charge\","
+            try Stripe.Charge.coder.serialize(charge, into: &buffer)
 
         case .refund(let refund):
-            object = "refund"
-            try Stripe.Refund.coder.serialize(refund, into: &members)
+            member = "\"object\":\"refund\","
+            try Stripe.Refund.coder.serialize(refund, into: &buffer)
 
         case .dispute(let dispute):
-            object = "dispute"
-            try Stripe.Dispute.coder.serialize(dispute, into: &members)
+            member = "\"object\":\"dispute\","
+            try Stripe.Dispute.coder.serialize(dispute, into: &buffer)
         }
-        buffer.append(contentsOf: "{\"object\":\"\(object)\",".utf8)
-        buffer.append(contentsOf: members.dropFirst())
+        buffer.insert(contentsOf: member.utf8, at: start + 1)
     }
 }
 
