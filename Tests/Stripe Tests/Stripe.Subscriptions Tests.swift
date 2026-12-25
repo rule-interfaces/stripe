@@ -8,6 +8,13 @@ import Testing
 
 extension Stripe.API.Test.Unit {
     @Test
+    func `a discount is read as the discount built from its id, start and end`() throws {
+        let recorded = #"{"id":"di_1","object":"discount","start":1800000000,"end":1802592000}"#
+
+        #expect(try Stripe.Discount.coder.parse(recorded) == Stripe.Discount(id: "di_1", start: 1_800_000_000, end: 1_802_592_000))
+    }
+
+    @Test
     func `a subscription is created with a form of its items, discounts and behaviour and the key as a header`() throws {
         let create = Stripe.Subscription.Create(
             customer: "cus_1",

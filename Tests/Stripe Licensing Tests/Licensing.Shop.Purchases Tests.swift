@@ -127,6 +127,22 @@
             #expect(found == [.paid, .paid, .waiting, .waiting, .lapsed])
         }
 
+        @Test func `a purchase carries the customer's email and whether its charge was refunded or disputed`() async throws {
+            let charges: [(refunded: Bool, disputed: Bool, returned: Bool)] = [
+                (false, false, false), (true, false, true), (false, true, true),
+            ]
+            for charge in charges {
+                var session = Self.session()
+                session.intent = .object(
+                    .init(id: "pi_1", latestCharge: .object(.init(id: "ch_1", refunded: charge.refunded, disputed: charge.disputed)))
+                )
+                let purchase = try #require(try await Self.purchases(.holding([session])).find(id: "cs_test_1"))
+
+                #expect(purchase.email?.written == "buyer@example.com")
+                #expect(purchase.refunded == charge.returned)
+            }
+        }
+
         @Test func `the purchases of a buyer are the complete sessions under that address, and all of them are the complete ones`() async throws {
             let purchases = Self.purchases(
                 .holding([

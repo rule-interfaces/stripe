@@ -40,6 +40,30 @@ struct `Stripe.Balance Tests` {
     }
 
     @Test
+    func `the page after a transaction keeps the limit and the expansion in Stripe's query`() throws {
+        let page = Stripe.Balance.Transaction.Page(limit: 100, expand: [.init(.source)]).after("txn_1")
+
+        #expect(
+            try Stripe.API.router.request(for: .balance(.transactions(.list(page)))).target.reference
+                == "/v1/balance_transactions?limit=100&starting_after=txn_1&expand%5B0%5D=data.source"
+        )
+    }
+
+    @Test
+    func `a refunded payment and a transfer are read as their kinds`() throws {
+        let recorded = """
+            {"object":"list","url":"/v1/balance_transactions","has_more":false,"data":[\
+            {"id":"txn_1","object":"balance_transaction","amount":-500,"created":1800000000,"currency":"eur",\
+            "fee":0,"net":-500,"type":"payment_refund","source":"pyr_1"},\
+            {"id":"txn_2","object":"balance_transaction","amount":-300,"created":1800000100,"currency":"eur",\
+            "fee":0,"net":-300,"type":"transfer","source":"tr_1"}]}
+            """
+        let list = try Stripe.List<Stripe.Balance.Transaction>.coder.parse(recorded)
+
+        #expect(list.data.map(\.type) == [.paymentRefund, .transfer])
+    }
+
+    @Test
     func `a recorded list is read with its charge, refund, dispute and other sources`() throws {
         let list = try Stripe.List<Stripe.Balance.Transaction>.coder.parse(Self.recorded)
 
