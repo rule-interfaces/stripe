@@ -251,6 +251,7 @@ let package = Package(
                 .product(name: "HTTP", package: "http", condition: .when(traits: ["Traffic"])),
                 .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["Traffic"])),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["Traffic"])),
+                .product(name: "ISO 4217", package: "iso-4217", condition: .when(traits: ["Traffic"])),
                 .product(name: "ISO 9075-2", package: "iso-9075-2", condition: .when(traits: ["Traffic"])),
                 .product(name: "ISO 9075-3", package: "iso-9075-3", condition: .when(traits: ["Traffic"])),
                 .product(name: "Operation Walk", package: "operation", condition: .when(traits: ["Traffic"])),

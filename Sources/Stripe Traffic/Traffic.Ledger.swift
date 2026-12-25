@@ -28,8 +28,7 @@
                 let bookings = (charge.flatMap { booked[$0.id] } ?? []).sorted { $0.created < $1.created }
                 guard bookings.contains(where: \.isSale) else {
                     notes.append("no ledger entry for \(session.id)")
-                    let currency = session.currency?.code.value.lowercased() ?? ""
-                    entries.append(.init(at: at, kind: .sale, channel: channel, currency: currency, count: 1))
+                    entries.append(.init(at: at, kind: .sale, channel: channel, currency: session.currency?.code, count: 1))
                     continue
                 }
                 own.insert(charge?.id)

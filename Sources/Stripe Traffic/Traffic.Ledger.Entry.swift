@@ -11,7 +11,7 @@
                 at: Time.Instant(secondsSinceUnixEpoch: booking.created),
                 kind: kind,
                 channel: channel,
-                currency: booking.currency.code.value.lowercased(),
+                currency: booking.currency.code,
                 count: count,
                 cents: Int(clamping: booking.net)
             )

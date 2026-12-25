@@ -3,6 +3,7 @@
     import HTTP
     import HTTP_Client
     import IETF_RFC_9110
+    import ISO_4217
     import ISO_9075_2
     import ISO_9075_3
     import Operation_Walk
@@ -141,7 +142,7 @@
     }
 
     private func lines(_ ledger: Traffic.Ledger) -> [String] {
-        ledger.entries.map { "\($0.kind) \($0.channel.slug) \($0.count) \($0.cents) \($0.currency)" }
+        ledger.entries.map { "\($0.kind) \($0.channel.slug) \($0.count) \($0.cents) \($0.currency?.value.lowercased() ?? "")" }
     }
 
     private func rows(_ query: ISO.`9075`.`2`.Fragment, on database: PostgreSQL.Database) async throws -> [String] {
@@ -170,7 +171,7 @@
             let ledger = try await #require(sales(bookings: bookings)).ledger()
 
             #expect(ledger.note.isEmpty)
-            #expect(ledger.totals == ["eur": 8300])
+            #expect(try ledger.totals == [ISO.`4217`.Code("eur"): 8300])
             #expect(
                 lines(ledger) == [
                     "checkout swift-forums 1 0 ", "sale swift-forums 1 1800 eur",
