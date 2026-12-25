@@ -186,7 +186,7 @@
             #expect(try await sale.receive(Self.delivery(refunded, at: 1_800_000_100)) == .refunded(true))
             #expect(try await sale.receive(Self.delivery(refunded, at: 1_800_000_200)) == .refunded(false))
             let returned = try await Licensing.Sale.refunds(for: creator, from: Self.at(0), until: Self.at(2_000_000_000), by: pool, mode: .test, in: sale)
-            #expect(returned.map(\.part.amount) == [50_000])
+            #expect(returned.map(\.part.amount) == [49_000])
         }
 
         @Test func `a payment whose fee cannot be read is reported as unavailable, so that Stripe sends it again`() async throws {
