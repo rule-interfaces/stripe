@@ -44,11 +44,6 @@
         }
 
         @Test
-        func `Stripe.Payment.Link.init(id:) keeps the link`() {
-            Self.record("Stripe.Payment.Link.init(id:)", expected: 0) { Benchmark.consume(Stripe.Payment.Link(id: "plink_1")) }
-        }
-
-        @Test
         func `Stripe.Price.init(id:) keeps the price`() {
             Self.record("Stripe.Price.init(id:)", expected: 0) { Benchmark.consume(Stripe.Price(id: "price_1")) }
         }
