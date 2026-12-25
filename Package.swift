@@ -67,6 +67,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/command", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/licensing", branch: "main", traits: [.defaults, .trait(name: "Shop", condition: .when(traits: ["Shop"]))]),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-codes/sqlite", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/html",
@@ -119,6 +120,7 @@ let package = Package(
                 .product(name: "Signature", package: "signature"),
                 .product(name: "Signature Timestamped", package: "signature"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(

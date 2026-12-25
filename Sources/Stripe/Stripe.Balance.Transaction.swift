@@ -1,7 +1,9 @@
 public import JSON
 public import JSON_Macros
+import Product_Macro
 
 extension Stripe.Balance {
+    @Memberwise
     @Coded(keys: .snake, nulls: .omitted)
     @frozen public struct Transaction: JSON.Coded, Hashable, Sendable, Identifiable {
         public var id: Stripe.Identifier<Transaction>
@@ -14,29 +16,5 @@ extension Stripe.Balance {
         public var description: String?
         public var source: Source?
         public var exchangeRate: Double?
-
-        public init(
-            id: Stripe.Identifier<Transaction>,
-            type: Kind,
-            amount: Int64,
-            fee: Int64,
-            net: Int64,
-            currency: Stripe.Currency,
-            created: Int64,
-            description: String? = nil,
-            source: Source? = nil,
-            exchangeRate: Double? = nil
-        ) {
-            self.id = id
-            self.type = type
-            self.amount = amount
-            self.fee = fee
-            self.net = net
-            self.currency = currency
-            self.created = created
-            self.description = description
-            self.source = source
-            self.exchangeRate = exchangeRate
-        }
     }
 }

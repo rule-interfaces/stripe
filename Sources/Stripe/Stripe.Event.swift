@@ -1,23 +1,17 @@
 import Byte
 public import JSON
 public import JSON_Macros
+import Product_Macro
 
 extension Stripe {
+    @Memberwise
     @Coded(keys: .snake)
     @frozen public struct Event: JSON.Coded, Hashable, Sendable {
         public var id: String
         public var type: String
         public var created: Int64
         public var livemode: Stripe.Mode
-        public var data: Data
-
-        public init(id: String, type: String, created: Int64, livemode: Stripe.Mode, data: Data = Data(object: .init(.object([])))) {
-            self.id = id
-            self.type = type
-            self.created = created
-            self.livemode = livemode
-            self.data = data
-        }
+        public var data: Data = Data(object: .init(.object([])))
     }
 }
 

@@ -1,8 +1,10 @@
 import Coder_Macros
 public import JSON
 public import JSON_Macros
+import Product_Macro
 
 extension Stripe.Billing.Meter {
+    @Memberwise
     @Coded(keys: .snake, nulls: .omitted)
     @frozen public struct Event: JSON.Coded, Hashable, Sendable, Identifiable {
         public var identifier: Stripe.Identifier<Event>
@@ -12,22 +14,6 @@ extension Stripe.Billing.Meter {
         public var timestamp: Int64
         public var created: Int64
         public var livemode: Stripe.Mode
-
-        public init(
-            identifier: Stripe.Identifier<Event>,
-            name: String,
-            payload: [String: String],
-            timestamp: Int64,
-            created: Int64,
-            livemode: Stripe.Mode
-        ) {
-            self.identifier = identifier
-            self.name = name
-            self.payload = payload
-            self.timestamp = timestamp
-            self.created = created
-            self.livemode = livemode
-        }
     }
 }
 

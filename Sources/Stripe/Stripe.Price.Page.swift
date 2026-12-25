@@ -3,31 +3,19 @@ public import Form
 public import Form_Macros
 public import JSON
 public import JSON_Macros
+import Product_Macro
 
 extension Stripe.Price {
+    @Memberwise
     @Form(keys: .snake)
     @Coded(keys: .snake, nulls: .omitted)
     @frozen public struct Page: Form.Coded, JSON.Coded, Hashable, Sendable {
-        public var product: Stripe.Identifier<Stripe.Product>?
+        public var product: Stripe.Identifier<Stripe.Product>? = nil
         @Absent([])
-        public var lookupKeys: [String]
+        public var lookupKeys: [String] = []
         public var active: Bool?
         public var limit: Cardinal?
         public var startingAfter: Stripe.Identifier<Stripe.Price>?
-
-        public init(
-            product: Stripe.Identifier<Stripe.Product>? = nil,
-            lookupKeys: [String] = [],
-            active: Bool? = nil,
-            limit: Cardinal? = nil,
-            startingAfter: Stripe.Identifier<Stripe.Price>? = nil
-        ) {
-            self.product = product
-            self.lookupKeys = lookupKeys
-            self.active = active
-            self.limit = limit
-            self.startingAfter = startingAfter
-        }
     }
 }
 
