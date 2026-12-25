@@ -68,7 +68,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/licensing", branch: "main", traits: [.defaults, .trait(name: "Shop", condition: .when(traits: ["Shop"]))]),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
-        .package(url: "https://github.com/rule-codes/sqlite", branch: "main"),
+        .package(url: "https://github.com/rule-codes/sqlite", branch: "main", traits: ["SQL"]),
         .package(
             url: "https://github.com/rule-codes/html",
             branch: "main",
