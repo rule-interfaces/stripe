@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "stripe",
+    name: "stripe-api",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
