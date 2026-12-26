@@ -5,13 +5,14 @@ import Product_Macro
 
 extension Stripe {
     @Memberwise
-    @Coded(keys: .snake)
+    @Coded(keys: .snake, nulls: .omitted)
     @frozen public struct Event: JSON.Coded, Hashable, Sendable {
         public var id: String
         public var type: String
         public var created: Int64
         public var livemode: Stripe.Mode
         public var data: Data = Data(object: .init(.object([])))
+        public var account: Stripe.Identifier<Stripe.Account>? = nil
     }
 }
 

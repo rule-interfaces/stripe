@@ -56,7 +56,7 @@
                 }
                 self = .refunded(intent: intent.description, total: Cardinal(UInt(clamping: returned)), test: event.livemode == .test)
 
-            case .disputed, .declined, .settled, .charged, .refused, nil:
+            case .disputed, .declined, .settled, .charged, .refused, .added, .altered, .removed, nil:
                 self = .other
             }
         }
