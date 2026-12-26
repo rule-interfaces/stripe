@@ -1,6 +1,5 @@
 #if Traffic
     import Cardinal
-    import ISO_4217
     import Stripe
     import Time
     import Traffic
@@ -11,9 +10,8 @@
                 at: Time.Instant(secondsSinceUnixEpoch: booking.created),
                 kind: kind,
                 channel: channel,
-                currency: booking.currency.code,
                 count: count,
-                cents: Int(clamping: booking.net)
+                money: booking.currency.money(booking.net)
             )
         }
     }

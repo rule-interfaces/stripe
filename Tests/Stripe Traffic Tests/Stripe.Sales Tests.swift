@@ -6,6 +6,7 @@
     import ISO_4217
     import ISO_9075_2
     import ISO_9075_3
+    import Money
     import Operation_Walk
     import PostgreSQL
     import PostgreSQL_SQL
@@ -49,10 +50,11 @@
         _ net: Int,
         source: String = "null",
         description: String = "null",
+        currency: String = "eur",
         after seconds: Int = 7200
     ) -> String {
         """
-        {"id":"\(id)","created":\(day + seconds),"type":"\(type)","currency":"eur","amount":\(net),"fee":0,"net":\(net),\
+        {"id":"\(id)","created":\(day + seconds),"type":"\(type)","currency":"\(currency)","amount":\(net),"fee":0,"net":\(net),\
         "source":\(source),"description":\(description)}
         """
     }
@@ -142,7 +144,7 @@
     }
 
     private func lines(_ ledger: Traffic.Ledger) -> [String] {
-        ledger.entries.map { "\($0.kind) \($0.channel.slug) \($0.count) \($0.cents) \($0.currency?.value.lowercased() ?? "")" }
+        ledger.entries.map { "\($0.kind) \($0.channel.slug) \($0.count) \($0.money?.minorUnits ?? 0) \($0.money?.currency.value.lowercased() ?? "")" }
     }
 
     private func rows(_ query: ISO.`9075`.`2`.Fragment, on database: PostgreSQL.Database) async throws -> [String] {
@@ -171,7 +173,7 @@
             let ledger = try await #require(sales(bookings: bookings)).ledger()
 
             #expect(ledger.note.isEmpty)
-            #expect(try ledger.totals == [ISO.`4217`.Code("eur"): 8300])
+            #expect(try ledger.totals.mapValues(\.minorUnits) == [ISO.`4217`.Code("eur"): 8300])
             #expect(
                 lines(ledger) == [
                     "checkout swift-forums 1 0 ", "sale swift-forums 1 1800 eur",
@@ -219,6 +221,19 @@
             let ledger = try await #require(sales(["": page([session("cs_kept", "x")])], bookings: [charge("cs_kept", 1800)])).ledger()
 
             #expect(lines(ledger) == ["checkout x 1 0 ", "sale x 1 1800 eur"])
+        }
+
+        @Test
+        func `amounts are read in Stripe's units, which differ from ISO 4217 in three currencies`() async throws {
+            func charged(_ session: String) -> String { "{\"id\":\"ch_\(session)\",\"object\":\"charge\",\"refunded\":false,\"disputed\":false}" }
+            let bookings = [
+                booking("txn_1", "charge", 500, source: charged("cs_1"), currency: "isk"),
+                booking("txn_2", "charge", 5, source: charged("cs_2"), currency: "mga", after: 7300),
+            ]
+            let sessions = ["": page([session("cs_1", "x"), session("cs_2", "x")])]
+            let ledger = try await #require(sales(sessions, bookings: bookings)).ledger()
+
+            #expect(lines(ledger) == ["checkout x 1 0 ", "sale x 1 5 isk", "checkout x 1 0 ", "sale x 1 500 mga"])
         }
 
         @Test

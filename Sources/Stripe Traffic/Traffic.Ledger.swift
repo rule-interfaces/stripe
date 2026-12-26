@@ -28,7 +28,7 @@
                 let bookings = (charge.flatMap { booked[$0.id] } ?? []).sorted { $0.created < $1.created }
                 guard bookings.contains(where: \.isSale) else {
                     notes.append("no ledger entry for \(session.id)")
-                    entries.append(.init(at: at, kind: .sale, channel: channel, currency: session.currency?.code, count: 1))
+                    entries.append(.init(at: at, kind: .sale, channel: channel, count: 1, money: session.currency?.money(0)))
                     continue
                 }
                 own.insert(charge?.id)
@@ -43,6 +43,7 @@
             if others > 0 && !fees.isEmpty {
                 notes.append("\(others) other charges share the Managed Payments fees")
             }
+            notes += (fees + booked.values.joined()).filter { $0.currency.money($0.net) == nil }.map { "no amount for \($0.id)" }
             self.init(entries: entries, note: notes.joined(separator: "; "))
         }
     }
