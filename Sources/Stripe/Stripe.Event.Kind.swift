@@ -10,5 +10,8 @@ extension Stripe.Event {
         case settled = "invoice.payment_succeeded"
         case charged = "payment_intent.succeeded"
         case refused = "payment_intent.payment_failed"
+        case added = "account.external_account.created"
+        case altered = "account.external_account.updated"
+        case removed = "account.external_account.deleted"
     }
 }

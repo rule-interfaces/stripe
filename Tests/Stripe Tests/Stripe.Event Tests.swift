@@ -69,11 +69,29 @@ extension Stripe.API.Test.Unit {
         #expect(intent.method == nil)
     }
 
+    @Test(arguments: [("created", Stripe.Event.Kind.added), ("updated", .altered), ("deleted", .removed)])
+    func `a change of a connected account's bank account names the account it happened on`(change: String, kind: Stripe.Event.Kind) throws {
+        let body = """
+            {"id":"evt_5","object":"event","account":"acct_1","api_version":"2025-03-31.basil","created":1743466100,"livemode":true,\
+            "type":"account.external_account.\(change)","data":{"object":{"id":"ba_1","object":"bank_account","account":"acct_1","country":"NL",\
+            "currency":"eur","default_for_currency":true,"last4":"4300","status":"new"}}}
+            """
+        let event = try Stripe.Event(Array(body.utf8))
+        #expect(event.kind == kind)
+        #expect(event.account == "acct_1")
+        #expect(event.livemode == .live)
+    }
+
     @Test
     func `no new kind shares a name or a type with the kinds before it`() {
-        let kinds: [Stripe.Event.Kind] = [.declined, .settled, .charged, .refused]
+        let kinds: [Stripe.Event.Kind] = [.declined, .settled, .charged, .refused, .added, .altered, .removed]
 
-        #expect(kinds.map(\.rawValue) == ["invoice.payment_failed", "invoice.payment_succeeded", "payment_intent.succeeded", "payment_intent.payment_failed"])
+        #expect(
+            kinds.map(\.rawValue) == [
+                "invoice.payment_failed", "invoice.payment_succeeded", "payment_intent.succeeded", "payment_intent.payment_failed", "account.external_account.created",
+                "account.external_account.updated", "account.external_account.deleted",
+            ]
+        )
         #expect(Set(Stripe.Event.Kind.allCases.map(\.rawValue)).count == Stripe.Event.Kind.allCases.count)
     }
 }

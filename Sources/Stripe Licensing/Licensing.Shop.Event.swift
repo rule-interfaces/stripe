@@ -21,7 +21,7 @@
             case .refunded, .disputed:
                 self = .returned(Licensing.Mode(event.livemode))
 
-            case .paid, .deleted, .declined, .settled, .charged, .refused, nil:
+            case .paid, .deleted, .declined, .settled, .charged, .refused, .added, .altered, .removed, nil:
                 self = .other(Licensing.Mode(event.livemode))
             }
         }
